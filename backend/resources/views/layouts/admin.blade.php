@@ -10,6 +10,9 @@
                 <span class="wordmark">GLAMORA<span>ADMINISTRACIÓN</span></span>
             </a>
             <x-theme-toggle />
+            @auth
+                <x-logout-form />
+            @endauth
         </div>
     </header>
     <main class="container admin-content" id="contenido" tabindex="-1">

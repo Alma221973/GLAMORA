@@ -10,8 +10,17 @@
             <nav aria-label="Principal">
                 <a href="{{ url('/') }}">Inicio</a>
                 <a href="{{ url('/#experiencia') }}">La experiencia</a>
+                @guest
+                    <a href="{{ route('login') }}">Iniciar sesión</a>
+                @endguest
+                @can('access-admin')
+                    <a href="{{ route('admin.dashboard') }}">Administración</a>
+                @endcan
             </nav>
             <x-theme-toggle />
+            @auth
+                <x-logout-form />
+            @endauth
         </div>
     </header>
     <main id="contenido" tabindex="-1">@yield('content')</main>

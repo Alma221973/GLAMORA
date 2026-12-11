@@ -1,0 +1,25 @@
+# Entornos locales y credenciales
+.env
+.env.*
+!.env.example
+auth.json
+.npmrc
+*.pem
+*.key
+*.p12
+*.pfx
+credentials.json
+secrets.json
+
+# Dependencias y artefactos locales
+/vendor/
+/backend/vendor/
+node_modules/
+*.sqlite*
+*.log
+__pycache__/
+*.pyc
+
+# Skills locales. ISC305 queda pendiente de permiso del docente.
+# UI UX Pro Max queda pendiente de verificar su copia y sus avisos de licencia.
+/.agents/skills/*

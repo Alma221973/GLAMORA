@@ -10,6 +10,12 @@ use Illuminate\Support\Facades\Route;
 
 Route::view('/', 'home')->name('home');
 require __DIR__.'/comercio-web.php';
+
+Route::prefix('admin')->middleware(['auth', \App\Http\Middleware\ProtegerNominas::class])->group(function () {
+    require __DIR__.'/nominas.php';
+    Route::get('/nominas/crear', [\App\Http\Controllers\NominaController::class, 'create'])->name('nominas.create');
+    Route::get('/nominas/{nomina}/editar', [\App\Http\Controllers\NominaController::class, 'edit'])->whereNumber('nomina')->name('nominas.edit');
+});
 Route::get('/servicios', [ServicioController::class, 'catalogo'])->name('servicios.catalogo');
 Route::get('/servicios/{servicio}/imagen', [ServicioController::class, 'imagen'])
     ->whereNumber('servicio')->name('servicios.imagen');

@@ -43,6 +43,7 @@ class AuthController extends Controller
                 'servicios:leer', 'servicios:escribir', 'servicios:administrar',
                 'reservaciones:leer', 'reservaciones:escribir', 'reservaciones:administrar',
                 'comercio:catalogo', 'comercio:leer', 'comercio:operar', 'comercio:administrar',
+                'nominas:administrar',
             ],
             UserRole::RecepcionistaCajero => ['clientes:leer', 'clientes:escribir', 'empleados:leer', 'servicios:leer', 'reservaciones:leer', 'reservaciones:escribir', 'comercio:catalogo', 'comercio:leer', 'comercio:operar'],
             UserRole::Empleado => ['servicios:leer', 'reservaciones:leer', 'comercio:catalogo'],

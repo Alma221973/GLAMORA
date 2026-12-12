@@ -11,6 +11,9 @@
             </a>
             @if (auth()->check())
                 <nav aria-label="Gestión">
+                    @can('administrar', \App\Models\Nomina::class)
+                        <a href="{{ route('nominas.index') }}">Nóminas</a>
+                    @endcan
                     @can('operar', \App\Models\Venta::class)
                         <a href="{{ route('productos.index') }}">Productos</a>
                         <a href="{{ route('comercio.pos') }}">POS</a>

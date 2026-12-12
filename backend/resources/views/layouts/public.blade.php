@@ -8,8 +8,10 @@
                 <span class="wordmark">GLAMORA<span>SALÓN DE BELLEZA</span></span>
             </a>
             <nav aria-label="Principal">
+                <a href="{{ route('productos.catalogo') }}">Tienda</a>
                 @can('reservar-en-linea')
                     <a href="{{ route('reservaciones.mias') }}">Mis reservaciones</a>
+                    <a href="{{ route('comercio.mis-pedidos') }}">Mis pedidos</a>
                 @endcan
                 @can('ver-agenda-interna')
                     <a href="{{ route('reservaciones.index') }}">Reservaciones</a>

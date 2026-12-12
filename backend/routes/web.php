@@ -9,6 +9,7 @@ use App\Http\Controllers\Web\ServicioController;
 use Illuminate\Support\Facades\Route;
 
 Route::view('/', 'home')->name('home');
+require __DIR__.'/comercio-web.php';
 Route::get('/servicios', [ServicioController::class, 'catalogo'])->name('servicios.catalogo');
 Route::get('/servicios/{servicio}/imagen', [ServicioController::class, 'imagen'])
     ->whereNumber('servicio')->name('servicios.imagen');

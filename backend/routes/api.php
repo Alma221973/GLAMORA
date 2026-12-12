@@ -13,6 +13,7 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
     Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:api-login')->name('login');
 
     Route::middleware(['auth:sanctum', 'throttle:api-authenticated'])->group(function () {
+        require __DIR__.'/comercio-api.php';
         Route::patch('/clientes/{cliente}/vincular-reservaciones', [ReservacionController::class, 'vincularCliente'])
             ->whereNumber('cliente')->middleware(CheckAbilities::class.':reservaciones:escribir')
             ->name('reservaciones.vincular-cliente');

@@ -326,3 +326,20 @@ body:has(.clientes-pagina) { background: linear-gradient(145deg, var(--surface),
 @media (min-width: 43rem) { .reserva-semana { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (min-width: 58rem) { .reserva-semana { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 @media (min-width: 74rem) { .reserva-semana { grid-template-columns: repeat(7, minmax(0, 1fr)); } }
+
+.comercio-pos { display: grid; gap: 1rem; align-items: start; }
+.comercio-pos > *, .comercio-resumen { min-inline-size: 0; }
+.comercio-resumen { display: grid; gap: .9rem; background: var(--surface); }
+.comercio-total { font: 700 clamp(1.75rem, 4vw, 2.7rem)/1.14 var(--serif); color: var(--brand); margin: 0; }
+.comercio-grilla { margin-block: 1rem; }
+.comercio-foto { position: relative; }
+.comercio-foto-nota { position: absolute; inset: auto auto .65rem .65rem; padding: .2rem .55rem; border-radius: 999rem; font-size: .75rem; background: var(--surface); color: var(--text); }
+.comercio-articulos, .comercio-lineas { padding: 0; margin: 0; list-style: none; display: grid; gap: .65rem; }
+.comercio-articulo, .comercio-lineas > li { border: 1px solid var(--line); border-radius: .75rem; padding: .75rem; overflow-wrap: anywhere; }
+.comercio-articulo p { margin-block: .35rem; }
+.comercio-articulo .servicio-imagen { margin-block-end: .7rem; }
+.comercio-articulo .servicio-imagen .brand-leaves { width: 2.5rem; height: 2.5rem; }
+.comercio-articulo[hidden] { display: none; }
+.comercio-lineas > li { display: grid; gap: .5rem; }
+@media (min-width: 38rem) { .comercio-articulos { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+@media (min-width: 63rem) { .comercio-pos { grid-template-columns: minmax(0, 1.8fr) minmax(17rem, 1fr); } .comercio-resumen { position: sticky; top: 1rem; } }

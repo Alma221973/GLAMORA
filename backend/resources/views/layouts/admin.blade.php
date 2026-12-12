@@ -11,6 +11,11 @@
             </a>
             @if (auth()->check())
                 <nav aria-label="Gestión">
+                    @can('operar', \App\Models\Venta::class)
+                        <a href="{{ route('productos.index') }}">Productos</a>
+                        <a href="{{ route('comercio.pos') }}">POS</a>
+                        <a href="{{ route('comercio.pedidos') }}">Pedidos</a>
+                    @endcan
                     @can('ver-agenda-interna')
                         <a href="{{ route('reservaciones.index') }}">Reservaciones</a>
                     @endcan

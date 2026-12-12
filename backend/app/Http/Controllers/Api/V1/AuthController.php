@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\V1\LoginRequest;
 use App\Http\Resources\Api\V1\UserResource;
@@ -35,7 +36,14 @@ class AuthController extends Controller
             return response()->json(['message' => 'El correo o la contraseña son incorrectos.'], 401);
         }
 
-        $token = $user->createToken('api-v1', ['profile:read', 'token:revoke'], now()->addMinutes(self::TOKEN_TTL_MINUTES));
+        $capacidadesClientes = match ($user->role) {
+            UserRole::Administrador => ['clientes:leer', 'clientes:escribir', 'clientes:administrar'],
+            UserRole::RecepcionistaCajero => ['clientes:leer', 'clientes:escribir'],
+            default => [],
+        };
+        $token = $user->createToken('api-v1', [
+            'profile:read', 'token:revoke', ...$capacidadesClientes,
+        ], now()->addMinutes(self::TOKEN_TTL_MINUTES));
 
         return response()->json([
             'token_type' => 'Bearer',

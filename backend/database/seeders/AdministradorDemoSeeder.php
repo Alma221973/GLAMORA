@@ -5,7 +5,6 @@ namespace Database\Seeders;
 use App\Enums\UserRole;
 use App\Models\User;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Str;
 use RuntimeException;
 
 class AdministradorDemoSeeder extends Seeder
@@ -32,8 +31,12 @@ class AdministradorDemoSeeder extends Seeder
 
         $password = $console->secret('Contraseña para admin@glamora.test', false);
 
-        if (! is_string($password) || Str::length($password) < 12 || strlen($password) > 72) {
-            throw new RuntimeException('Usa al menos 12 caracteres y un máximo de 72 bytes.');
+        if (! is_string($password) || trim($password) === '') {
+            throw new RuntimeException('La contraseña no puede estar vacía.');
+        }
+
+        if (strlen($password) > 72) {
+            throw new RuntimeException('La contraseña supera el límite de 72 bytes de bcrypt.');
         }
 
         $confirmation = $console->secret('Confirma la contraseña', false);

@@ -10,17 +10,17 @@ class EmpleadoPolicy
 {
     public function manage(User $user): bool
     {
-        return $user->role === UserRole::Administrador;
+        return $user->permite('empleados:administrar');
     }
 
     public function viewAny(User $user): bool
     {
-        return $this->manage($user) || $user->role === UserRole::RecepcionistaCajero;
+        return $this->manage($user) || $user->permite('empleados:leer');
     }
 
     public function view(User $user, Empleado $empleado): bool
     {
         return $this->manage($user)
-            || ($user->role === UserRole::RecepcionistaCajero && $empleado->estado === 'activo');
+            || ($user->permite('empleados:leer') && $empleado->estado === 'activo');
     }
 }

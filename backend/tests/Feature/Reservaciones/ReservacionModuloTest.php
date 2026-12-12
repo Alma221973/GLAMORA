@@ -127,6 +127,30 @@ class ReservacionModuloTest extends TestCase
         $this->postJson('/api/v1/reservaciones', $datos)->assertForbidden();
     }
 
+    public function test_desde_cotizador_hasta_cancelacion_de_cliente_nuevo(): void
+    {
+        [$admin, $cliente, $empleado, $servicio] = $this->recursos();
+        $this->actingAs($admin);
+        $this->configurar($empleado, $servicio);
+        Auth::forgetGuards();
+        $consulta = '?'.http_build_query(['servicios' => [$servicio->id]]);
+        $this->get('/cotizador'.$consulta)->assertOk()->assertSee($servicio->nombre);
+        $this->get('/reservar'.$consulta)->assertRedirect('/login');
+        $clave = Str::random(24);
+        $this->post('/registro', [
+            'nombre' => 'Elena Díaz', 'email' => 'elena@example.test', 'telefono' => '98765432',
+            'password' => $clave, 'password_confirmation' => $clave,
+        ])->assertRedirect('/reservar'.$consulta);
+        $this->get('/reservar'.$consulta)->assertOk()->assertSee('Profesional para '.$servicio->nombre);
+        $datos = $this->datos($cliente, $empleado, $servicio);
+        unset($datos['cliente_id']);
+        $this->post('/reservar', $datos)->assertRedirect('/mis-reservaciones');
+        $cita = Reservacion::sole();
+        $this->assertSame(Auth::id(), $cita->cliente->user_id);
+        $this->post('/mis-reservaciones/'.$cita->id.'/cancelar')->assertRedirect();
+        $this->assertSame('cancelada', $cita->fresh()->estado);
+    }
+
     public function test_multiple_services_block_agenda_changes_and_preserve_order(): void
     {
         [$admin, $cliente, $empleado, $servicio] = $this->recursos();

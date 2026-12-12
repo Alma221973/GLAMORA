@@ -30,11 +30,13 @@
                 @endcan
                 @can('access-admin')
                     <a href="{{ route('admin.dashboard') }}">Administración</a>
-                @elsecan('ver-agenda-interna')
+                @elsecan('trabajo')
                     <details class="public-cuenta">
                         <summary>Trabajo</summary>
                         <div>
-                            <a href="{{ route('reservaciones.index') }}">Agenda interna</a>
+                            @can('ver-agenda-interna')<a href="{{ route('reservaciones.index') }}">Agenda interna</a>@endcan
+                            @can('operar', \App\Models\Venta::class)<a href="{{ route('comercio.pos') }}">Punto de venta</a>@endcan
+                            @if(auth()->user()->permite('fidelidad:administrar'))<a href="{{ route('fidelidad.historial') }}">Fidelidad</a>@endif
                             @can('viewAny', \App\Models\Cliente::class)<a href="{{ route('clientes.index') }}">Clientes</a>@endcan
                             @can('viewAny', \App\Models\Empleado::class)<a href="{{ route('empleados.index') }}">Empleados</a>@endcan
                             @can('viewAny', \App\Models\Servicio::class)<a href="{{ route('servicios.index') }}">Gestionar servicios</a>@endcan

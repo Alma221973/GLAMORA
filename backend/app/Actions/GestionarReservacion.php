@@ -112,7 +112,7 @@ class GestionarReservacion
     public function vincularCliente(int $id, string $correo): void
     {
         DB::transaction(function () use ($id, $correo) {
-            $cuenta = User::where('email', $correo)->where('role', UserRole::Cliente->value)->lockForUpdate()->first();
+            $cuenta = User::where('email', $correo)->conRol(UserRole::Cliente)->lockForUpdate()->first();
             if (! $cuenta) {
                 throw ValidationException::withMessages(['correo' => 'La cuenta debe existir y tener el rol cliente.']);
             }

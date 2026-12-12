@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
+use App\Http\Controllers\AccesoController;
 use App\Http\Controllers\AgendaEmpleadoController;
 use App\Http\Controllers\ReservacionController;
 use App\Http\Controllers\Web\ClienteController;
@@ -23,6 +24,9 @@ Route::get('/servicios/{servicio}/imagen', [ServicioController::class, 'imagen']
     ->whereNumber('servicio')->name('servicios.imagen');
 
 Route::middleware('guest')->group(function () {
+    Route::view('/registro', 'auth.registro')->name('registro');
+    Route::post('/registro', [AuthenticatedSessionController::class, 'registrar'])
+        ->middleware('throttle:6,1')->name('registro.store');
     Route::get('/login', [AuthenticatedSessionController::class, 'create'])->name('login');
     Route::post('/login', [AuthenticatedSessionController::class, 'store'])
         ->middleware('throttle:6,1')
@@ -30,6 +34,21 @@ Route::middleware('guest')->group(function () {
 });
 
 Route::middleware('auth')->group(function () {
+    Route::prefix('admin/usuarios')->name('acceso.')->middleware(['can:access-admin', 'cache.headers:private;no_store'])
+        ->controller(AccesoController::class)->group(function () {
+            Route::get('/', 'usuarios')->name('usuarios');
+            Route::get('crear', 'usuario')->name('crear');
+            Route::post('/', 'guardarUsuario')->name('guardar');
+            Route::get('{usuario}/editar', 'usuario')->whereNumber('usuario')->name('editar');
+            Route::put('{usuario}', 'guardarUsuario')->whereNumber('usuario')->name('actualizar');
+            Route::get('roles', 'roles')->name('roles');
+            Route::get('roles/crear', 'rol')->name('roles.crear');
+            Route::post('roles', 'guardarRol')->name('roles.guardar');
+            Route::get('roles/{rol}', 'rol')->name('roles.editar');
+            Route::put('roles/{rol}', 'guardarRol')->name('roles.actualizar');
+            Route::delete('roles/{rol}', 'eliminar')->name('roles.eliminar');
+            Route::get('historial', 'historial')->name('historial');
+        });
     Route::middleware('can:reservar-en-linea')->group(function () {
         Route::get('/reservar', [ReservacionController::class, 'create'])->name('reservaciones.online');
         Route::get('/reservar/disponibilidad', [ReservacionController::class, 'disponibles'])->name('reservaciones.online.disponibles');

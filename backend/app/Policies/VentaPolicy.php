@@ -10,12 +10,12 @@ class VentaPolicy
 {
     public function operar(User $user): bool
     {
-        return in_array($user->role, [UserRole::Administrador, UserRole::RecepcionistaCajero], true);
+        return $user->permite('comercio:operar');
     }
 
     public function administrar(User $user): bool
     {
-        return $user->role === UserRole::Administrador;
+        return $user->permite('comercio:administrar');
     }
 
     public function view(User $user, Venta $venta): bool
@@ -24,7 +24,7 @@ class VentaPolicy
             UserRole::Administrador => true,
             UserRole::RecepcionistaCajero => $venta->created_by === $user->id,
             UserRole::Cliente => $venta->estado !== 'borrador' && $venta->cliente()->whereNull('deleted_at')->where('user_id', $user->id)->exists(),
-            default => false,
+            default => $this->administrar($user) || ($this->operar($user) && $venta->created_by === $user->id),
         };
     }
 }

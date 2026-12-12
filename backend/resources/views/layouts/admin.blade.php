@@ -36,9 +36,13 @@
                         @can('viewAny', \App\Models\Servicio::class)<x-admin-link :href="route('servicios.index')" :active="request()->routeIs('servicios.*')">Servicios</x-admin-link>@endcan
                         @can('operar', \App\Models\Venta::class)<x-admin-link :href="route('productos.index')" :active="request()->routeIs('productos.*')">Productos</x-admin-link>@endcan
                     </section>
+                    @if (!auth()->user()->can('access-admin') && auth()->user()->permite('fidelidad:administrar'))
+                        <a href="{{ route('fidelidad.historial') }}">Fidelidad</a>
+                    @endif
                     @can('access-admin')
                         <section class="admin-nav-group" aria-label="Administración">
                             <p>Administración</p>
+                            <x-admin-link :href="route('acceso.usuarios')" :active="request()->routeIs('acceso.*')">Usuarios, roles y permisos</x-admin-link>
                             <x-admin-link :href="route('fidelidad.historial')" :active="request()->routeIs('fidelidad.historial','fidelidad.moderar')">Fidelidad</x-admin-link>
                             <x-admin-link :href="route('nominas.index')" :active="request()->routeIs('nominas.*')">Nóminas</x-admin-link>
                         </section>

@@ -28,7 +28,7 @@ class GestionarEmpleado
                     $cuenta = $datos['user_id'];
 
                     if ($cuenta !== null && ! User::query()->whereKey($cuenta)
-                        ->where('role', UserRole::Empleado->value)->lockForUpdate()->first()) {
+                        ->conRol(UserRole::Empleado)->lockForUpdate()->first()) {
                         throw ValidationException::withMessages(['user_id' => 'La cuenta seleccionada debe tener el rol empleado.']);
                     }
 

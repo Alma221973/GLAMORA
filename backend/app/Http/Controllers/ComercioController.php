@@ -27,7 +27,7 @@ class ComercioController extends Controller
     {
         Gate::authorize($papelera ? 'administrar' : 'operar', Venta::class);
         $query = Venta::query()->when($papelera, fn ($q) => $q->onlyTrashed())
-            ->when($request->user()->role === UserRole::RecepcionistaCajero, fn ($q) => $q->where('created_by', $request->user()->id));
+            ->when(! $request->user()->can('administrar', Venta::class), fn ($q) => $q->where('created_by', $request->user()->id));
 
         return $this->listar($request, $query, Venta::ESTADOS, 'ventas', $papelera);
     }
@@ -162,7 +162,8 @@ class ComercioController extends Controller
         $cliente = $this->ficha($request);
         if (! $request->is('api/*')) {
             $carrito = $request->session()->get('carrito_glamora', []);
-            if (! $carrito && $request->input('clave_solicitud') === $request->session()->get('pedido_clave_anterior')) {
+            if (! $carrito && $request->session()->has(['pedido_clave_anterior', 'pedido_anterior'])
+                && $request->input('clave_solicitud') === $request->session()->get('pedido_clave_anterior')) {
                 return redirect()->route('comercio.mis-pedidos.show', $request->session()->get('pedido_anterior'));
             }
             $request->merge(['items' => collect($carrito)->map(fn ($cantidad, $id) => ['id' => $id, 'cantidad' => $cantidad])->values()->all()]);

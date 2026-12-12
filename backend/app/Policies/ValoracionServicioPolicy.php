@@ -11,7 +11,7 @@ class ValoracionServicioPolicy
 {
     public function administrar(User $usuario): bool
     {
-        return $usuario->role === UserRole::Administrador;
+        return $usuario->permite('fidelidad:administrar');
     }
 
     public function tarjeta(User $usuario, Cliente $cliente): bool
@@ -21,6 +21,6 @@ class ValoracionServicioPolicy
 
     public function confirmarBeneficios(User $usuario, Venta $venta): bool
     {
-        return $usuario->can('operar', Venta::class) && $usuario->can('view', $venta);
+        return $usuario->permite('fidelidad:caja') && $usuario->can('operar', Venta::class) && $usuario->can('view', $venta);
     }
 }

@@ -114,7 +114,7 @@ class EmpleadoController extends Controller
             ->when($empleado->exists, fn ($query) => $query->whereKeyNot($empleado->id))
             ->select('user_id');
 
-        $cuentas = User::query()->where('role', UserRole::Empleado->value)
+        $cuentas = User::query()->conRol(UserRole::Empleado)
             ->whereNotIn('id', $cuentasOcupadas)->orderBy('email')->get(['id', 'email']);
 
         return view('empleados.formulario', ['empleado' => $empleado, 'cuentas' => $cuentas, 'estados' => Empleado::ESTADOS]);

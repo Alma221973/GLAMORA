@@ -10,12 +10,12 @@ class ServicioPolicy
 {
     public function manage(User $user): bool
     {
-        return $user->role === UserRole::Administrador;
+        return $user->permite('servicios:administrar');
     }
 
     public function viewAny(User $user): bool
     {
-        return in_array($user->role, [UserRole::Administrador, UserRole::RecepcionistaCajero, UserRole::Empleado], true);
+        return $user->permite('servicios:leer');
     }
 
     public function view(User $user, Servicio $servicio): bool

@@ -38,6 +38,7 @@
 
                     <button class="button button-primary" type="submit">Ingresar <span aria-hidden="true">→</span></button>
                 </form>
+                <p>¿Primera visita? <a href="{{ route('registro') }}">Crear cuenta de cliente</a></p>
             </div>
             <figure class="login-photo">
                 <img src="{{ asset('recepcion.jpg') }}" width="1536" height="1024" alt="">

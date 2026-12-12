@@ -29,15 +29,13 @@ class AdministradorDemoSeeder extends Seeder
             return;
         }
 
-        $password = $console->secret('Contraseña para admin@glamora.test', false);
+        $password = $console->secret('Contraseña para admin@glamora.test (mínimo 5 caracteres)', false);
 
         if (! is_string($password) || trim($password) === '') {
             throw new RuntimeException('La contraseña no puede estar vacía.');
         }
 
-        if (strlen($password) > 72) {
-            throw new RuntimeException('La contraseña supera el límite de 72 bytes de bcrypt.');
-        }
+        validator(['password' => $password], ['password' => [new \App\Rules\ClaveNueva]])->validate();
 
         $confirmation = $console->secret('Confirma la contraseña', false);
 

@@ -44,7 +44,7 @@ class ProductoController extends Controller
             'estado' => 'nullable|in:activo,inactivo', 'disponibilidad' => 'nullable|in:disponible,agotado',
             'per_page' => 'nullable|in:10,20,50', 'page' => 'nullable|integer|min:1',
         ]);
-        $soloActivos = $publico || $request->user()?->role === UserRole::RecepcionistaCajero;
+        $soloActivos = $publico || ! $request->user()->can('administrar', Venta::class);
         $productos = Producto::query()->when($papelera, fn ($q) => $q->onlyTrashed())
             ->when($soloActivos, fn ($q) => $q->where('estado', 'activo'))
             ->when($datos['q'] ?? null, fn ($q, $texto) => $q->where(fn ($q) => $q->whereLike('nombre', '%'.$texto.'%')->orWhereLike('sku', '%'.$texto.'%')))
@@ -126,8 +126,8 @@ class ProductoController extends Controller
     public function show(Request $request, Producto $producto)
     {
         Gate::authorize('operar', Venta::class);
-        abort_if($request->user()->role !== UserRole::Administrador && $producto->estado !== 'activo', 404);
-        $admin = $request->user()->role === UserRole::Administrador;
+        abort_if(! $request->user()->can('administrar', Venta::class) && $producto->estado !== 'activo', 404);
+        $admin = $request->user()->can('administrar', Venta::class);
         $movimientos = $admin && ! $request->is('api/*') ? $producto->movimientos()->latest('id')->paginate(10) : null;
 
         return $request->is('api/*') ? response()->json(['data' => $this->datos($producto, $admin)])

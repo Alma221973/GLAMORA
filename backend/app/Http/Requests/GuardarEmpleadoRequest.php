@@ -38,7 +38,7 @@ class GuardarEmpleadoRequest extends FormRequest
             'cargo' => ['required', 'string', 'max:80'],
             'fecha_ingreso' => ['bail', 'required', 'date_format:Y-m-d', 'before_or_equal:today'],
             'estado' => ['required', Rule::in(Empleado::ESTADOS)],
-            'user_id' => ['bail', 'nullable', 'integer', Rule::exists('users', 'id')->where('role', UserRole::Empleado->value), $vinculoUnico],
+            'user_id' => ['bail', 'nullable', 'integer', Rule::exists('users', 'id')->where(fn ($q) => $q->whereIn('id', \App\Models\User::conRol(UserRole::Empleado)->select('id'))), $vinculoUnico],
         ];
     }
 

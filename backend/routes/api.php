@@ -12,7 +12,7 @@ use Laravel\Sanctum\Http\Middleware\CheckAbilities;
 Route::prefix('v1')->name('api.v1.')->group(function () {
     Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:api-login')->name('login');
 
-    Route::middleware(['auth:sanctum', 'throttle:api-authenticated'])->group(function () {
+    Route::middleware(['auth:sanctum', \App\Http\Middleware\AccesoVigente::class, 'throttle:api-authenticated'])->group(function () {
         Route::get('/cotizador', \App\Http\Controllers\CotizadorController::class)->name('cotizador');
         require __DIR__.'/comercio-api.php';
         require __DIR__.'/fidelidad-api.php';
@@ -59,6 +59,8 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
             });
         Route::get('/me', [AuthController::class, 'me'])
             ->middleware(CheckAbilities::class.':profile:read')->name('me');
+        Route::get('/me/permisos', [AuthController::class, 'permisos'])
+            ->middleware(CheckAbilities::class.':profile:read')->name('permisos');
         Route::post('/logout', [AuthController::class, 'logout'])
             ->middleware(CheckAbilities::class.':token:revoke')->name('logout');
 

@@ -25,6 +25,7 @@ class ReservacionController extends Controller
     public function index(Request $request, bool $papelera = false)
     {
         $usuario = $request->user();
+        abort_unless($usuario->permite('reservaciones:leer'), 403);
         if ($papelera) {
             Gate::authorize('administrar', Reservacion::class);
         }
@@ -64,7 +65,7 @@ class ReservacionController extends Controller
 
     public function calendario(Request $request)
     {
-        abort_if($request->user()->role === UserRole::Cliente, 403);
+        Gate::authorize('ver-agenda-interna');
         $datos = $request->validate(['fecha' => 'nullable|date_format:Y-m-d', 'vista' => 'nullable|in:dia,semana',
             'empleado_id' => 'nullable|integer|min:1']);
         $modo = $datos['vista'] ?? 'semana';
@@ -186,6 +187,7 @@ class ReservacionController extends Controller
     public function vincularCliente(Request $request, Cliente $cliente)
     {
         Gate::authorize('operar', Reservacion::class);
+        abort_unless($request->user()->role !== null, 403);
         $datos = $request->validate(['correo' => 'required|email|max:254', 'titularidad_confirmada' => 'accepted'], [
             'correo.required' => 'Ingresa el correo de inicio de sesión del cliente.',
             'correo.email' => 'Ingresa un correo válido.',

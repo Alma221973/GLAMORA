@@ -14,6 +14,7 @@
             ['Empleados', 'Gestiona fichas, horarios y servicios asignados.', 'Ver empleados', route('empleados.index')],
             ['Nóminas', 'Revisa liquidaciones, vigencias y períodos.', 'Ver nóminas', route('nominas.index')],
             ['Fidelidad', 'Consulta puntos y modera valoraciones.', 'Ver fidelidad', route('fidelidad.historial')],
+            ['Usuarios, roles y permisos', 'Gestiona cuentas y revisa el historial de seguridad.', 'Gestionar acceso', route('acceso.usuarios')],
         ] as [$titulo, $detalle, $accion, $url])
             <article class="card admin-accion">
                 <h2>{{ $titulo }}</h2><p>{{ $detalle }}</p>

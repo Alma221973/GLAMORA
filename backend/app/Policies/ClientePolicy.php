@@ -10,7 +10,7 @@ class ClientePolicy
 {
     public function viewAny(User $user): bool
     {
-        return in_array($user->role, [UserRole::Administrador, UserRole::RecepcionistaCajero], true);
+        return $user->permite('clientes:leer');
     }
 
     public function view(User $user, Cliente $cliente): bool
@@ -20,12 +20,12 @@ class ClientePolicy
 
     public function create(User $user): bool
     {
-        return $this->viewAny($user);
+        return $user->permite('clientes:escribir');
     }
 
     public function update(User $user, Cliente $cliente): bool
     {
-        return $this->viewAny($user);
+        return $user->permite('clientes:escribir');
     }
 
     public function delete(User $user, Cliente $cliente): bool
@@ -35,7 +35,7 @@ class ClientePolicy
 
     public function viewTrash(User $user): bool
     {
-        return $user->role === UserRole::Administrador;
+        return $user->permite('clientes:administrar');
     }
 
     public function restore(User $user): bool

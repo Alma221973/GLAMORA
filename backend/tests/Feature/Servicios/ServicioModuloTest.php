@@ -28,7 +28,10 @@ class ServicioModuloTest extends TestCase
         foreach ([
             '0001_01_01_000000_create_users_table.php',
             '2026_12_11_051346_create_personal_access_tokens_table.php',
+            '2026_12_11_232358_create_clientes_table.php',
             '2026_12_12_011220_create_servicios_table.php',
+            '2026_12_12_020537_create_reservacions_table.php',
+            '2026_12_12_155659_create_valoracion_servicios_table.php',
         ] as $archivo) {
             (require database_path('migrations/'.$archivo))->up();
         }

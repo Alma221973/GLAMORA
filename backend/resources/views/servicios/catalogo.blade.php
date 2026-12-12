@@ -24,6 +24,12 @@
                         <div class="servicio-tarjeta-contenido">
                             <p class="clientes-ceja">{{ $servicio->categoria }}</p>
                             <h2>{{ $servicio->nombre }}</h2>
+                            @if ($servicio->valoraciones_publicadas_count)
+                                <p class="fidelidad-calificacion"><span aria-hidden="true">★</span>
+                                    {{ number_format($servicio->valoraciones_publicadas_avg_estrellas, 1) }} de 5
+                                    · {{ $servicio->valoraciones_publicadas_count }} {{ $servicio->valoraciones_publicadas_count === 1 ? 'valoración' : 'valoraciones' }}
+                                </p>
+                            @endif
                             <p class="servicio-descripcion">{{ $servicio->descripcion }}</p>
                             <div class="servicio-resumen">
                                 <strong>L {{ number_format((float) $servicio->precio, 2) }}</strong>

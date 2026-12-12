@@ -12,6 +12,7 @@
                 @can('reservar-en-linea')
                     <a href="{{ route('reservaciones.mias') }}">Mis reservaciones</a>
                     <a href="{{ route('comercio.mis-pedidos') }}">Mis pedidos</a>
+                    <a href="{{ route('fidelidad.tarjeta') }}">Mi fidelidad</a>
                 @endcan
                 @can('ver-agenda-interna')
                     <a href="{{ route('reservaciones.index') }}">Reservaciones</a>

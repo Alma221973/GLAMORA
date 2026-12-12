@@ -344,3 +344,21 @@ body:has(.clientes-pagina) { background: linear-gradient(145deg, var(--surface),
 .comercio-lineas > li { display: grid; gap: .5rem; }
 @media (min-width: 38rem) { .comercio-articulos { grid-template-columns: repeat(2,minmax(0,1fr)); } }
 @media (min-width: 63rem) { .comercio-pos { grid-template-columns: minmax(0, 1.8fr) minmax(17rem, 1fr); } .comercio-resumen { position: sticky; top: 1rem; } }
+
+.fidelidad-panel { display: grid; gap: 1rem; align-items: start; }
+.fidelidad-tarjeta { position: relative; display: grid; gap: 1rem; min-height: 15rem; overflow: hidden; padding: clamp(1.25rem,4vw,2.5rem); border-radius: 1.4rem; color: #fff7ed; background: radial-gradient(ellipse at 98% 0%,#805b46 0%,transparent 54%),linear-gradient(132deg,#352117,#4a3428 80%); box-shadow: 0 .65rem 2rem #271a1626; }
+.fidelidad-marca { display: flex; align-items: center; gap: .7rem; }
+.fidelidad-marca svg { width: 2rem; height: 2rem; color: #efd4c5; }
+.fidelidad-marca h2 { color: inherit; font-size: clamp(1.2rem,4vw,1.6rem); }
+.fidelidad-tarjeta p { margin: 0; }
+.fidelidad-titular { color: #f3dacf; }
+.fidelidad-saldo { display: inline-block; font: 700 clamp(2.5rem,9vw,4.25rem)/1.08 var(--serif); }
+.fidelidad-cortesias { display: grid; gap: .7rem; padding: 0; margin: 0; list-style: none; }
+.fidelidad-cortesias > li { border-bottom: 1px solid var(--line); padding-block: .6rem; }
+.fidelidad-cortesias small { flex-basis: 100%; color: var(--muted); }
+.fidelidad-estrellas { display: flex; gap: .45rem; flex-wrap: wrap; }
+.fidelidad-estrellas label { display: inline-flex; min-height: 44px; padding-inline: .65rem; gap: .3rem; align-items: center; border: 1px solid var(--line); border-radius: .7rem; }
+.fidelidad-estrellas label:focus-within { outline: 2px solid var(--focus); outline-offset: 1px; }
+.fidelidad-calificacion { color: var(--brand); font-size: .9rem; margin: .1rem 0; }
+@media (min-width: 52rem) { .fidelidad-panel { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+@media (prefers-reduced-motion: no-preference) { .fidelidad-tarjeta { transition: box-shadow .2s ease; } .fidelidad-tarjeta:hover { box-shadow: 0 .85rem 2.1rem #271a163b; } }

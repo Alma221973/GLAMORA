@@ -131,7 +131,7 @@ class ServicioController extends Controller
         $administrador = ! $catalogo && Gate::allows('manage', Servicio::class);
 
         return view($catalogo ? 'servicios.catalogo' : 'servicios.index', [
-            'servicios' => $query->paginar($criterios, ! $administrador, $papelera),
+            'servicios' => $query->paginar($criterios, ! $administrador, $papelera, conValoraciones: $catalogo),
             'categorias' => $query->categorias(! $administrador, $papelera),
             'criterios' => $criterios,
             'cantidades' => ListarServiciosRequest::CANTIDADES,

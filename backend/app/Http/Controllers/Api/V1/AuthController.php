@@ -44,10 +44,11 @@ class AuthController extends Controller
                 'reservaciones:leer', 'reservaciones:escribir', 'reservaciones:administrar',
                 'comercio:catalogo', 'comercio:leer', 'comercio:operar', 'comercio:administrar',
                 'nominas:administrar',
+                'fidelidad:caja', 'fidelidad:administrar',
             ],
-            UserRole::RecepcionistaCajero => ['clientes:leer', 'clientes:escribir', 'empleados:leer', 'servicios:leer', 'reservaciones:leer', 'reservaciones:escribir', 'comercio:catalogo', 'comercio:leer', 'comercio:operar'],
+            UserRole::RecepcionistaCajero => ['clientes:leer', 'clientes:escribir', 'empleados:leer', 'servicios:leer', 'reservaciones:leer', 'reservaciones:escribir', 'comercio:catalogo', 'comercio:leer', 'comercio:operar', 'fidelidad:caja'],
             UserRole::Empleado => ['servicios:leer', 'reservaciones:leer', 'comercio:catalogo'],
-            UserRole::Cliente => ['reservaciones:leer', 'reservaciones:escribir', 'comercio:catalogo', 'comercio:leer', 'comercio:pedir'],
+            UserRole::Cliente => ['reservaciones:leer', 'reservaciones:escribir', 'comercio:catalogo', 'comercio:leer', 'comercio:pedir', 'fidelidad:propia'],
         };
         $token = $user->createToken('api-v1', [
             'profile:read', 'token:revoke', ...$capacidadesModulos,

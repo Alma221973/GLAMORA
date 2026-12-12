@@ -14,6 +14,7 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
 
     Route::middleware(['auth:sanctum', 'throttle:api-authenticated'])->group(function () {
         require __DIR__.'/comercio-api.php';
+        require __DIR__.'/fidelidad-api.php';
         Route::middleware(\App\Http\Middleware\ProtegerNominas::class)
             ->group(function () {
                 require __DIR__.'/nominas.php';

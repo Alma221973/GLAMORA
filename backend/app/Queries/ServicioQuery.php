@@ -9,9 +9,12 @@ use Illuminate\Support\Collection;
 
 class ServicioQuery
 {
-    public function paginar(array $criterios, bool $soloActivos, bool $papelera = false): LengthAwarePaginator
+    public function paginar(array $criterios, bool $soloActivos, bool $papelera = false, bool $conValoraciones = false): LengthAwarePaginator
     {
         $query = $this->base($soloActivos, $papelera);
+        if ($conValoraciones) {
+            $query->withCount('valoracionesPublicadas')->withAvg('valoracionesPublicadas', 'estrellas');
+        }
 
         if (($busqueda = $criterios['q'] ?? null) !== null) {
             $patron = '%'.strtr($busqueda, ['!' => '!!', '%' => '!%', '_' => '!_']).'%';

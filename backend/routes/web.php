@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Route;
 
 Route::view('/', 'home')->name('home');
 require __DIR__.'/comercio-web.php';
+require __DIR__.'/fidelidad-web.php';
 
 Route::prefix('admin')->middleware(['auth', \App\Http\Middleware\ProtegerNominas::class])->group(function () {
     require __DIR__.'/nominas.php';

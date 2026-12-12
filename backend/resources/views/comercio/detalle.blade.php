@@ -21,6 +21,12 @@
         @if (($esPedido && $registro->venta && auth()->user()->can('view',$registro->venta)) || (! $esPedido && $registro->estado!=='borrador'))
             <a class="button button-outline" href="{{ route('comercio.comprobante',$esPedido ? $registro->venta : $registro) }}">Descargar comprobante PDF</a>
         @endif
+        @php($ventaBeneficio = $esPedido ? $registro->venta : $registro)
+        @if ($ventaBeneficio?->cliente_id && in_array($ventaBeneficio->estado, ['finalizada', 'anulada'], true))
+            @can('confirmarBeneficios', [\App\Models\ValoracionServicio::class, $ventaBeneficio])
+                <a class="button button-outline" href="{{ route('fidelidad.caja', $ventaBeneficio) }}">Beneficios de fidelidad</a>
+            @endcan
+        @endif
         @if ($pendiente)
             @if (!$cliente && $registro->estado==='pendiente_retiro')
                 <form method="POST" action="{{ route('comercio.pedidos.preparar',$registro) }}">@csrf<button class="button button-outline">Listo para retirar</button></form>

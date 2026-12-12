@@ -14,7 +14,7 @@ use Symfony\Component\HttpKernel\Exception\ConflictHttpException;
 
 class GestionarComercio
 {
-    public function __construct(private GestionarInventario $inventario) {}
+    public function __construct(private GestionarInventario $inventario, private GestionarFidelidad $fidelidad) {}
 
     public static function centavos(string $valor): int
     {
@@ -174,15 +174,22 @@ class GestionarComercio
     public function cobrar(int $id, bool $retiro, string $clave, array $cobros): Venta
     {
         return DB::transaction(function () use ($id, $retiro, $clave, $cobros) {
+            $clienteId = $retiro ? Pedido::findOrFail($id)->cliente_id : Venta::findOrFail($id)->cliente_id;
+            if ($clienteId !== null) {
+                Cliente::withTrashed()->lockForUpdate()->findOrFail($clienteId);
+            }
             $pedido = $retiro ? Pedido::lockForUpdate()->findOrFail($id) : null;
             $venta = $retiro ? $pedido->venta()->lockForUpdate()->first() : Venta::lockForUpdate()->findOrFail($id);
+            if (($pedido ? $pedido->cliente_id : $venta->cliente_id) !== $clienteId) {
+                $this->conflicto('El cliente de la venta cambió. Vuelve a intentar el cobro.');
+            }
             if ($venta && ! auth()->user()->can('view', $venta)) {
                 abort(403);
             }
             $huella = $this->huella($cobros);
             $clavePago = $this->claveDerivada($clave.'|1');
             if ($venta && $venta->estado !== 'borrador') {
-                $pagos = $venta->pagos()->where('tipo', 'cobro')->orderBy('id')->get();
+                $pagos = $venta->pagos()->where('tipo', 'cobro')->orderBy('id')->lockForUpdate()->get();
                 $anteriores = $pagos->map(fn ($p) => ['metodo' => $p->metodo, 'monto' => $p->monto])->all();
                 if ($venta->estado === 'finalizada' && $pagos->first()?->clave_solicitud === $clavePago && $this->huella($anteriores) === $huella) {
                     return $venta;
@@ -226,6 +233,7 @@ class GestionarComercio
             if ($pedido) {
                 $this->guardar($pedido, ['estado' => 'recogido']);
             }
+            $this->fidelidad->acreditar($venta);
 
             return $venta;
         }, 3);
@@ -234,7 +242,14 @@ class GestionarComercio
     public function anular(int $id, string $motivo, bool $devolver): Venta
     {
         return DB::transaction(function () use ($id, $motivo, $devolver) {
+            $clienteId = Venta::findOrFail($id)->cliente_id;
+            if ($clienteId !== null) {
+                Cliente::withTrashed()->lockForUpdate()->findOrFail($clienteId);
+            }
             $venta = Venta::lockForUpdate()->findOrFail($id);
+            if ($venta->cliente_id !== $clienteId) {
+                $this->conflicto('El cliente de la venta cambió. Vuelve a intentar la anulación.');
+            }
             if ($venta->estado !== 'finalizada') {
                 $this->conflicto('Solo se anulan ventas finalizadas.');
             }
@@ -253,6 +268,7 @@ class GestionarComercio
                 }
             }
             $this->guardar($venta, ['estado' => 'anulada', 'motivo_anulacion' => $motivo]);
+            $this->fidelidad->alAnular($venta);
 
             return $venta;
         }, 3);

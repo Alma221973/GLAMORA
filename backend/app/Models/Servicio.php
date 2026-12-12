@@ -8,6 +8,11 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Servicio extends ModelBase
 {
+    public function valoracionesPublicadas(): HasMany
+    {
+        return $this->hasMany(ValoracionServicio::class, 'servicio_id')->where('estado', 'publicada');
+    }
+
     use HasFactory;
 
     public const ESTADOS = ['activo', 'inactivo'];

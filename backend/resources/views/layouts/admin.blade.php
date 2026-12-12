@@ -11,6 +11,9 @@
             </a>
             @if (auth()->check())
                 <nav aria-label="Gestión">
+                    @can('administrar', \App\Models\ValoracionServicio::class)
+                        <a href="{{ route('fidelidad.historial') }}">Fidelidad</a>
+                    @endcan
                     @can('administrar', \App\Models\Nomina::class)
                         <a href="{{ route('nominas.index') }}">Nóminas</a>
                     @endcan

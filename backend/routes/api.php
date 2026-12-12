@@ -13,6 +13,7 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
     Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:api-login')->name('login');
 
     Route::middleware(['auth:sanctum', 'throttle:api-authenticated'])->group(function () {
+        Route::get('/cotizador', \App\Http\Controllers\CotizadorController::class)->name('cotizador');
         require __DIR__.'/comercio-api.php';
         require __DIR__.'/fidelidad-api.php';
         Route::middleware(\App\Http\Middleware\ProtegerNominas::class)

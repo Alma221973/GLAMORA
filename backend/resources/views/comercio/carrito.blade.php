@@ -4,6 +4,7 @@
 <div class="container clientes-pagina">
     <header class="clientes-cabecera"><div><h1>Mi carrito</h1><a href="{{ route('productos.catalogo') }}">Seguir comprando</a></div></header>
     @include('reservaciones.mensajes')
+    <div class="checkout-grid">
     <div class="reserva-lista">
         @php($total=0)
         @forelse ($carrito as $id=>$cantidad)
@@ -19,10 +20,12 @@
         @empty <div class="card"><p>Tu carrito está vacío.</p></div>@endforelse
     </div>
     @if ($carrito)
-        <form class="card reserva-fila" method="POST" action="{{ route('comercio.mis-pedidos.store') }}">@csrf
-            <input type="hidden" name="clave_solicitud" value="{{ $clave }}"><div><strong class="comercio-total">L {{ \App\Actions\GestionarComercio::importe($total) }}</strong><p>Pago al recoger en el salón</p></div>
+        <form class="card checkout-resumen" method="POST" action="{{ route('comercio.mis-pedidos.store') }}">@csrf
+            <input type="hidden" name="clave_solicitud" value="{{ $clave }}"><h2>Resumen del pedido</h2>
+            <div><strong class="comercio-total">L {{ \App\Actions\GestionarComercio::importe($total) }}</strong><p>Pago al recoger en el salón</p></div>
             <button class="button button-primary">Confirmar pedido</button>
         </form>
     @endif
+    </div>
 </div>
 @endsection

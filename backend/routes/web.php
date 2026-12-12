@@ -9,6 +9,7 @@ use App\Http\Controllers\Web\ServicioController;
 use Illuminate\Support\Facades\Route;
 
 Route::view('/', 'home')->name('home');
+Route::get('/cotizador', \App\Http\Controllers\CotizadorController::class)->name('cotizador');
 require __DIR__.'/comercio-web.php';
 require __DIR__.'/fidelidad-web.php';
 

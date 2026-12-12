@@ -229,7 +229,15 @@ class ReservacionController extends Controller
         $clave = (string) Str::uuid();
         $requiereTelefono = $enLinea && ! Cliente::where('user_id', $request->user()->id)->exists();
 
-        return view('reservaciones.form', compact('cita', 'clientes', 'empleados', 'clave', 'enLinea', 'requiereTelefono'));
+        $cotizados = collect();
+        $sinProfesional = collect();
+        if ($enLinea && ! $cita && $request->has('servicios')) {
+            $seleccion = collect(app(\App\Actions\CotizarServicios::class)->calcular($request)['servicios']);
+            $disponibles = $empleados->flatMap(fn ($empleado) => $empleado->servicios->modelKeys());
+            [$cotizados, $sinProfesional] = $seleccion->partition(fn ($servicio) => $disponibles->contains($servicio['id']));
+        }
+
+        return view('reservaciones.form', compact('cita', 'clientes', 'empleados', 'clave', 'enLinea', 'requiereTelefono', 'cotizados', 'sinProfesional'));
     }
 
     private function escribir(Request $request, callable $operacion, int $codigo = 200)

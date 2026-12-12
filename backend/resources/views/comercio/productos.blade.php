@@ -4,7 +4,9 @@
 <div class="container clientes-pagina">
     <header class="clientes-cabecera">
         <div class="clientes-ornamento" aria-hidden="true"><x-brand-leaves /></div>
-        <div><h1>{{ $papelera ? 'Papelera de productos' : 'Productos' }}</h1><p>{{ $productos->total() }} resultados</p></div>
+        <div><h1>{{ $papelera ? 'Papelera de productos' : ($publico ? 'Tienda de belleza' : 'Productos') }}</h1>
+            @if ($publico)<p>Elige tus productos y paga al recoger en el salón.</p>@endif
+            <p>{{ $productos->total() }} resultados</p></div>
         @if ($publico)
             @can('reservar-en-linea')<a class="button button-outline" href="{{ route('comercio.carrito') }}">Mi carrito</a>@endcan
         @else

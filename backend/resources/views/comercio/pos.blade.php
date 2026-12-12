@@ -15,6 +15,7 @@
         @csrf @if ($venta) @method('PUT') @else <input type="hidden" name="clave_solicitud" value="{{ old('clave_solicitud',$clave) }}"> @endif
         <section class="card reserva-formulario">
             <h2>Agregar artículos</h2>
+            <a class="link-accion pos-salto" href="#resumen-pos">Ir al resumen de venta <span aria-hidden="true">↓</span></a>
             <label class="field">Buscar por nombre o SKU <input class="control" type="search" data-buscar placeholder="Busca en productos y servicios"></label>
             <ul class="comercio-articulos" role="list">
                 @foreach ($productos as $producto)
@@ -36,7 +37,7 @@
             <p data-sin-resultados hidden>No hay artículos que coincidan.</p>
             <noscript><p>Activa JavaScript para agregar artículos a la venta.</p></noscript>
         </section>
-        <aside class="card comercio-resumen">
+        <aside class="card comercio-resumen" id="resumen-pos" tabindex="-1">
             <h2>Resumen de venta</h2>
             <label class="field">Cliente (opcional) <select class="control" name="cliente_id"><option value="">Venta de mostrador</option>
                 @foreach ($clientes as $cliente)<option value="{{ $cliente->id }}" @selected((int) old('cliente_id',$venta?->cliente_id)===$cliente->id)>{{ $cliente->nombre }}</option>@endforeach

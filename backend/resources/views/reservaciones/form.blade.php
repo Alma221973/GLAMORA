@@ -7,7 +7,8 @@
     $opciones = $empleados->flatMap(fn ($empleado) => $empleado->servicios->map(fn ($servicio) => [
         'empleado_id' => $empleado->id, 'servicio_id' => $servicio->id, 'texto' => $servicio->nombre.' · '.$empleado->nombre,
     ]));
-    $filas = old('detalles', $cita?->detalles()->orderBy('orden')->get(['empleado_id','servicio_id'])->toArray() ?? [[]]);
+    $preseleccion = $cotizados->map(fn ($servicio) => ['servicio_id' => $servicio['id'], 'nombre_cotizado' => $servicio['nombre']])->values()->all();
+    $filas = old('detalles', $cita?->detalles()->orderBy('orden')->get(['empleado_id','servicio_id'])->toArray() ?? ($preseleccion ?: [[]]));
 @endphp
 <div class="container clientes-pagina">
     <header class="clientes-cabecera"><div class="clientes-ornamento" aria-hidden="true"><x-brand-leaves /></div><div>
@@ -15,6 +16,12 @@
         <a href="{{ route($volver) }}">Volver a reservaciones</a>
     </div></header>
     @include('reservaciones.mensajes')
+    @if ($sinProfesional->isNotEmpty())
+        <p class="notice">Estos servicios cotizados aún no tienen un profesional habilitado: {{ $sinProfesional->pluck('nombre')->join(', ') }}.</p>
+    @endif
+    @if ($cotizados->isNotEmpty())
+        <p class="notice">Tu selección está preparada. Elige un profesional por servicio y consulta los horarios disponibles.</p>
+    @endif
     @if (!config('reservaciones.horario_salon') || $opciones->isEmpty())
         <p class="notice" role="status">Todavía no hay horarios disponibles para reservar.</p>
     @else

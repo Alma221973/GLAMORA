@@ -8,7 +8,7 @@
             <div class="login-copy">
                 <x-brand-leaves />
                 <h1 id="login-title">Iniciar sesión</h1>
-                <p>Accede a tu cuenta de GLAMORA.</p>
+                <p>Consulta tus citas, pedidos y beneficios desde tu cuenta de GLAMORA.</p>
 
                 <form class="login-form" method="POST" action="{{ route('login.store') }}">
                     @csrf
@@ -25,9 +25,12 @@
 
                     <div class="field">
                         <label for="password">Contraseña</label>
-                        <input class="control" id="password" name="password" type="password"
+                        <div class="password-control">
+                            <input class="control" id="password" name="password" type="password"
                                autocomplete="current-password" maxlength="1024" required
                                @error('password') aria-invalid="true" aria-describedby="password-error" @enderror>
+                            <button class="button button-outline" type="button" data-password="password" aria-controls="password" hidden>Mostrar</button>
+                        </div>
                         @error('password')
                             <span class="field-error" id="password-error">{{ $message }}</span>
                         @enderror

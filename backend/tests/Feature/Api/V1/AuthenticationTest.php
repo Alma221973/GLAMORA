@@ -45,7 +45,7 @@ class AuthenticationTest extends TestCase
         $stored = $user->tokens()->findOrFail($id);
         $this->assertSame(hash('sha256', $plainToken), $stored->token);
         $this->assertSame(now()->addHours(2)->timestamp, $stored->expires_at->timestamp);
-        $this->assertSame(['profile:read', 'token:revoke', 'clientes:leer', 'clientes:escribir'], $stored->abilities);
+        $this->assertSame(['profile:read', 'token:revoke', 'clientes:leer', 'clientes:escribir', 'empleados:leer'], $stored->abilities);
         $this->assertGuest('web');
 
         $this->getJson('/api/v1/me', $this->bearer($response->json('access_token')))

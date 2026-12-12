@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\ClienteController;
+use App\Http\Controllers\Api\V1\EmpleadoController;
 use Illuminate\Support\Facades\Route;
 use Laravel\Sanctum\Http\Middleware\CheckAbilities;
 
@@ -29,6 +30,24 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
             Route::middleware(CheckAbilities::class.':clientes:escribir')->group(function () {
                 Route::post('/', [ClienteController::class, 'store'])->name('store');
                 Route::put('/{cliente}', [ClienteController::class, 'update'])->name('update');
+            });
+        });
+
+        Route::prefix('empleados')->name('empleados.')->where(['empleado' => '[0-9]+'])->group(function () {
+            Route::middleware(CheckAbilities::class.':empleados:administrar')->group(function () {
+                Route::get('/papelera', [EmpleadoController::class, 'papelera'])->name('papelera');
+                Route::post('/{empleado}/restaurar', [EmpleadoController::class, 'restaurar'])->name('restaurar');
+                Route::delete('/{empleado}', [EmpleadoController::class, 'destroy'])->name('destroy');
+            });
+
+            Route::middleware(CheckAbilities::class.':empleados:leer')->group(function () {
+                Route::get('/', [EmpleadoController::class, 'index'])->name('index');
+                Route::get('/{empleado}', [EmpleadoController::class, 'show'])->name('show');
+            });
+
+            Route::middleware(CheckAbilities::class.':empleados:escribir')->group(function () {
+                Route::post('/', [EmpleadoController::class, 'store'])->name('store');
+                Route::put('/{empleado}', [EmpleadoController::class, 'update'])->name('update');
             });
         });
     });

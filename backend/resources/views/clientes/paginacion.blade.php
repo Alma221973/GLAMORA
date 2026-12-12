@@ -1,5 +1,5 @@
 @if ($paginator->hasPages())
-    <nav class="clientes-paginacion" aria-label="Páginas del directorio">
+    <nav class="clientes-paginacion" aria-label="{{ $etiqueta ?? 'Páginas del directorio' }}">
         @if ($paginator->previousPageUrl())
             <a class="button button-outline" href="{{ $paginator->previousPageUrl() }}" rel="prev">Anterior</a>
         @endif

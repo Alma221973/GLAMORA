@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Web\ClienteController;
+use App\Http\Controllers\Web\EmpleadoController;
 use Illuminate\Support\Facades\Route;
 
 Route::view('/', 'home')->name('home');
@@ -21,5 +22,9 @@ Route::middleware('auth')->group(function () {
         Route::post('clientes/{cliente}/restaurar', [ClienteController::class, 'restaurar'])
             ->whereNumber('cliente')->name('clientes.restaurar');
         Route::resource('clientes', ClienteController::class)->parameters(['clientes' => 'cliente']);
+        Route::get('empleados/papelera', [EmpleadoController::class, 'papelera'])->name('empleados.papelera');
+        Route::post('empleados/{empleado}/restaurar', [EmpleadoController::class, 'restaurar'])
+            ->whereNumber('empleado')->name('empleados.restaurar');
+        Route::resource('empleados', EmpleadoController::class)->parameters(['empleados' => 'empleado']);
     });
 });

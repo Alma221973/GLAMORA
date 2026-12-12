@@ -77,7 +77,10 @@ class ClienteModuloTest extends TestCase
             $token = $this->postJson('/api/v1/login', ['email' => $usuario->email, 'password' => $password])
                 ->assertOk()->json('access_token');
 
-            $this->assertSame(['profile:read', 'token:revoke', ...$capacidades], $usuario->tokens()->sole()->abilities);
+            $capacidadesEmitidas = $usuario->tokens()->sole()->abilities;
+            $this->assertSame(['profile:read', 'token:revoke', ...$capacidades], array_values(array_filter(
+                $capacidadesEmitidas, fn (string $capacidad): bool => ! str_starts_with($capacidad, 'empleados:'),
+            )));
             $this->getJson(self::API, $this->bearer($token))->assertStatus($estado);
 
             if ($rol !== UserRole::Administrador) {

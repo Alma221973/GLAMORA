@@ -36,13 +36,16 @@ class AuthController extends Controller
             return response()->json(['message' => 'El correo o la contraseña son incorrectos.'], 401);
         }
 
-        $capacidadesClientes = match ($user->role) {
-            UserRole::Administrador => ['clientes:leer', 'clientes:escribir', 'clientes:administrar'],
-            UserRole::RecepcionistaCajero => ['clientes:leer', 'clientes:escribir'],
+        $capacidadesModulos = match ($user->role) {
+            UserRole::Administrador => [
+                'clientes:leer', 'clientes:escribir', 'clientes:administrar',
+                'empleados:leer', 'empleados:escribir', 'empleados:administrar',
+            ],
+            UserRole::RecepcionistaCajero => ['clientes:leer', 'clientes:escribir', 'empleados:leer'],
             default => [],
         };
         $token = $user->createToken('api-v1', [
-            'profile:read', 'token:revoke', ...$capacidadesClientes,
+            'profile:read', 'token:revoke', ...$capacidadesModulos,
         ], now()->addMinutes(self::TOKEN_TTL_MINUTES));
 
         return response()->json([

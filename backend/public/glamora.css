@@ -233,6 +233,20 @@ body:has(.clientes-pagina) { background: linear-gradient(145deg, var(--surface),
 .clientes-eliminar summary:hover { color: var(--text); }
 .clientes-eliminar form { margin-block-start: .75rem; }
 
+.empleados-pagina .clientes-cabecera {
+    background: linear-gradient(120deg, var(--surface) 60%, var(--page));
+    color: var(--text);
+    border: 1px solid var(--clientes-linea);
+}
+.empleados-pagina .clientes-ceja { color: var(--muted); }
+.empleados-pagina .clientes-ornamento { color: var(--brand); }
+.empleados-pagina .clientes-cabecera :focus-visible { outline-color: var(--focus); }
+.empleados-pagina .clientes-ficha-cabecera { background: color-mix(in srgb, var(--surface) 70%, var(--page)); }
+
+@media (min-width: 56rem) {
+    .empleados-pagina .clientes-filtros { grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); }
+}
+
 @media (prefers-reduced-motion: no-preference) {
     .clientes-cabecera, .clientes-ficha, .clientes-listado { animation: clientes-aparecer .38s ease-out both; }
     .clientes-fila { transition: background-color .18s ease; }

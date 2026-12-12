@@ -12,6 +12,9 @@
             @can('viewAny', \App\Models\Cliente::class)
                 <nav aria-label="Gestión">
                     <a href="{{ route('clientes.index') }}">Clientes</a>
+                    @can('viewAny', \App\Models\Empleado::class)
+                        <a href="{{ route('empleados.index') }}">Empleados</a>
+                    @endcan
                 </nav>
             @endcan
             <x-theme-toggle />

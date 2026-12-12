@@ -232,6 +232,29 @@ body:has(.clientes-pagina) { background: linear-gradient(145deg, var(--surface),
 .clientes-eliminar summary { cursor: pointer; padding-block: .75rem; color: var(--muted); font-size: .9rem; }
 .clientes-eliminar summary:hover { color: var(--text); }
 .clientes-eliminar form { margin-block-start: .75rem; }
+.servicios-catalogo { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: 1.25rem; margin: 0; padding: 0; list-style: none; }
+.servicio-tarjeta { display: flex; flex-direction: column; overflow: hidden; min-width: 0; padding: 0; background: var(--surface); }
+.servicio-imagen { display: grid; place-items: center; aspect-ratio: 16 / 10; overflow: hidden; background: color-mix(in srgb, var(--lavender) 26%, var(--surface)); color: var(--brand); border-radius: var(--radius); }
+.servicio-tarjeta .servicio-imagen { aspect-ratio: 4 / 3; border-radius: var(--radius) var(--radius) 0 0; }
+.servicio-imagen img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.servicio-tarjeta .servicio-imagen img { object-position: center 40%; }
+.servicios-nota-fotografias { margin-block-start: 1.25rem; color: var(--muted); font-size: .875rem; }
+.servicio-imagen .brand-leaves { width: 4.5rem; height: 4.5rem; }
+.servicio-tarjeta-contenido { display: flex; flex: 1; flex-direction: column; gap: .6rem; padding: 1.15rem; min-width: 0; overflow-wrap: anywhere; }
+.servicio-tarjeta h2 { font-size: clamp(1.5rem, 3vw, 2.15rem); }
+.servicio-tarjeta-contenido .clientes-ceja { margin: 0; }
+.servicio-descripcion { white-space: pre-line; overflow-wrap: anywhere; }
+.servicio-tarjeta-contenido .servicio-descripcion { margin: 0 0 .5rem; color: var(--muted); }
+.servicio-resumen { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .4rem .8rem; margin-top: auto; padding-top: .7rem; border-top: 1px solid var(--line); }
+.servicio-resumen strong { color: var(--brand); }
+.servicio-campo-ancho { grid-column: 1 / -1; }
+.servicio-acciones-ficha { margin-top: 1rem; }
+.servicios-pagina .clientes-persona p { margin: 0; }
+
+@media (prefers-reduced-motion: no-preference) {
+    .servicio-tarjeta { transition: border-color .18s ease, box-shadow .18s ease; }
+    .servicio-tarjeta:hover { border-color: var(--control); box-shadow: 0 .45rem 1.4rem rgb(31 26 23 / .09); }
+}
 
 .empleados-pagina .clientes-cabecera {
     background: linear-gradient(120deg, var(--surface) 60%, var(--page));

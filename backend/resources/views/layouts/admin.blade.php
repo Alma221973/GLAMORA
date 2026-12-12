@@ -9,14 +9,19 @@
                 <x-brand-leaves />
                 <span class="wordmark">GLAMORA<span>ADMINISTRACIÓN</span></span>
             </a>
-            @can('viewAny', \App\Models\Cliente::class)
+            @if (auth()->check())
                 <nav aria-label="Gestión">
-                    <a href="{{ route('clientes.index') }}">Clientes</a>
+                    @can('viewAny', \App\Models\Cliente::class)
+                        <a href="{{ route('clientes.index') }}">Clientes</a>
+                    @endcan
                     @can('viewAny', \App\Models\Empleado::class)
                         <a href="{{ route('empleados.index') }}">Empleados</a>
                     @endcan
+                    @can('viewAny', \App\Models\Servicio::class)
+                        <a href="{{ route('servicios.index') }}">Servicios</a>
+                    @endcan
                 </nav>
-            @endcan
+            @endif
             <x-theme-toggle />
             @auth
                 <x-logout-form />

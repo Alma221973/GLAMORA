@@ -17,3 +17,11 @@ Los layouts público y administrativo extienden `layouts.base`. El layout admini
 El catálogo y la tienda pueden reutilizar `.card`, `.button`, `.button-primary`, `.button-secondary` y `.button-outline`. Para reservaciones y administración están disponibles `.field`, `.control`, `.field-help`, `.table-scroll`, `.table` y `.notice`. Usa etiquetas visibles en formularios, encabezados semánticos en tablas y mensajes explícitos. Para un aviso dinámico usa `role="status"` o `role="alert"` según la urgencia.
 
 La recepción es una visualización conceptual generada para este avance. La portada identifica la imagen como ilustrativa.
+
+## Criterios para los módulos
+
+- Permite abrir una ficha y editar desde el listado cuando la política lo autorice. Después de guardar, confirma el resultado y ofrece un siguiente paso directo.
+- Marca los campos obligatorios y opcionales. Aplica tipos, autocompletado y límites HTML. Valida siempre en el servidor, conserva la entrada y vincula los errores en español con sus campos. Enfoca el primer error al volver del servidor.
+- Usa la confirmación solo para acciones que la necesitan, como eliminar. Mantén mensajes visibles y comprensibles sin depender del color ni de JavaScript.
+- Reutiliza los estilos compartidos. Comprueba el foco y el teclado, ambos temas y la presentación en móvil, tableta y escritorio.
+- Prueba operaciones, datos inválidos y permisos antes de dar por terminado cada módulo.

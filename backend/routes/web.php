@@ -3,9 +3,13 @@
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Web\ClienteController;
 use App\Http\Controllers\Web\EmpleadoController;
+use App\Http\Controllers\Web\ServicioController;
 use Illuminate\Support\Facades\Route;
 
 Route::view('/', 'home')->name('home');
+Route::get('/servicios', [ServicioController::class, 'catalogo'])->name('servicios.catalogo');
+Route::get('/servicios/{servicio}/imagen', [ServicioController::class, 'imagen'])
+    ->whereNumber('servicio')->name('servicios.imagen');
 
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthenticatedSessionController::class, 'create'])->name('login');
@@ -26,5 +30,9 @@ Route::middleware('auth')->group(function () {
         Route::post('empleados/{empleado}/restaurar', [EmpleadoController::class, 'restaurar'])
             ->whereNumber('empleado')->name('empleados.restaurar');
         Route::resource('empleados', EmpleadoController::class)->parameters(['empleados' => 'empleado']);
+        Route::get('servicios/papelera', [ServicioController::class, 'papelera'])->name('servicios.papelera');
+        Route::post('servicios/{servicio}/restaurar', [ServicioController::class, 'restaurar'])
+            ->whereNumber('servicio')->name('servicios.restaurar');
+        Route::resource('servicios', ServicioController::class)->parameters(['servicios' => 'servicio']);
     });
 });

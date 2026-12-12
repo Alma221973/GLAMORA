@@ -24,6 +24,21 @@
       "key": "token",
       "value": "",
       "type": "string"
+    },
+    {
+      "key": "cliente_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "empleado_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "servicio_id",
+      "value": "",
+      "type": "string"
     }
   ],
   "item": [
@@ -561,6 +576,3829 @@
                 }
               ],
               "body": "{\n  \"message\": \"Unauthenticated.\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Clientes",
+      "item": [
+        {
+          "name": "Listar clientes",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/clientes?per_page=10&page=1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "clientes"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "Ana",
+                  "disabled": true
+                },
+                {
+                  "key": "fecha_desde",
+                  "value": "2026-05-01",
+                  "disabled": true
+                },
+                {
+                  "key": "fecha_hasta",
+                  "value": "2026-05-31",
+                  "disabled": true
+                },
+                {
+                  "key": "per_page",
+                  "value": "10"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                }
+              ]
+            },
+            "description": "Perfiles activos. Habilita q para nombre, teléfono o correo. Puedes combinar las dos fechas de registro. per_page admite 10, 20 o 50."
+          },
+          "response": [
+            {
+              "name": "Listado paginado",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "url": {
+                  "raw": "{{base_url}}/api/v1/clientes?per_page=10&page=1",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "clientes"
+                  ],
+                  "query": [
+                    {
+                      "key": "q",
+                      "value": "Ana",
+                      "disabled": true
+                    },
+                    {
+                      "key": "fecha_desde",
+                      "value": "2026-05-01",
+                      "disabled": true
+                    },
+                    {
+                      "key": "fecha_hasta",
+                      "value": "2026-05-31",
+                      "disabled": true
+                    },
+                    {
+                      "key": "per_page",
+                      "value": "10"
+                    },
+                    {
+                      "key": "page",
+                      "value": "1"
+                    }
+                  ]
+                },
+                "description": "Perfiles activos. Habilita q para nombre, teléfono o correo. Puedes combinar las dos fechas de registro. per_page admite 10, 20 o 50."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"data\": [\n    {\n      \"id\": 1,\n      \"nombre\": \"Ana Núñez\",\n      \"telefono\": \"2234-5678\",\n      \"correo_contacto\": \"ana.cliente@example.test\",\n      \"fecha_nacimiento\": \"1992-02-29\",\n      \"created_at\": \"2026-05-04T12:00:00.000000Z\",\n      \"updated_at\": \"2026-05-04T12:00:00.000000Z\",\n      \"deleted_at\": null\n    }\n  ],\n  \"links\": {\n    \"first\": \"{{base_url}}/api/v1/clientes?page=1\",\n    \"last\": \"{{base_url}}/api/v1/clientes?page=1\",\n    \"prev\": null,\n    \"next\": null\n  },\n  \"meta\": {\n    \"current_page\": 1,\n    \"from\": 1,\n    \"last_page\": 1,\n    \"per_page\": 10,\n    \"to\": 1,\n    \"total\": 1\n  }\n}"
+            },
+            {
+              "name": "Sin token",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "url": {
+                  "raw": "{{base_url}}/api/v1/clientes?per_page=10&page=1",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "clientes"
+                  ],
+                  "query": [
+                    {
+                      "key": "q",
+                      "value": "Ana",
+                      "disabled": true
+                    },
+                    {
+                      "key": "fecha_desde",
+                      "value": "2026-05-01",
+                      "disabled": true
+                    },
+                    {
+                      "key": "fecha_hasta",
+                      "value": "2026-05-31",
+                      "disabled": true
+                    },
+                    {
+                      "key": "per_page",
+                      "value": "10"
+                    },
+                    {
+                      "key": "page",
+                      "value": "1"
+                    }
+                  ]
+                },
+                "description": "Perfiles activos. Habilita q para nombre, teléfono o correo. Puedes combinar las dos fechas de registro. per_page admite 10, 20 o 50."
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"Unauthenticated.\"\n}"
+            },
+            {
+              "name": "Rango incorrecto",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "url": {
+                  "raw": "{{base_url}}/api/v1/clientes?per_page=10&page=1",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "clientes"
+                  ],
+                  "query": [
+                    {
+                      "key": "q",
+                      "value": "Ana",
+                      "disabled": true
+                    },
+                    {
+                      "key": "fecha_desde",
+                      "value": "2026-05-01",
+                      "disabled": true
+                    },
+                    {
+                      "key": "fecha_hasta",
+                      "value": "2026-05-31",
+                      "disabled": true
+                    },
+                    {
+                      "key": "per_page",
+                      "value": "10"
+                    },
+                    {
+                      "key": "page",
+                      "value": "1"
+                    }
+                  ]
+                },
+                "description": "Perfiles activos. Habilita q para nombre, teléfono o correo. Puedes combinar las dos fechas de registro. per_page admite 10, 20 o 50."
+              },
+              "status": "Unprocessable Entity",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"La fecha final debe ser igual o posterior a la inicial.\",\n  \"errors\": {\n    \"fecha_hasta\": [\n      \"La fecha final debe ser igual o posterior a la inicial.\"\n    ]\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Crear cliente",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/clientes",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "clientes"
+              ]
+            },
+            "description": "Requiere permiso de escritura. Copia data.id en cliente_id y guarda este identificador para las solicitudes siguientes.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Ana Núñez\",\n  \"telefono\": \"2234-5678\",\n  \"correo_contacto\": \"ana.cliente@example.test\",\n  \"fecha_nacimiento\": \"1992-02-29\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "Cliente creado",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "url": {
+                  "raw": "{{base_url}}/api/v1/clientes",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "clientes"
+                  ]
+                },
+                "description": "Requiere permiso de escritura. Copia data.id en cliente_id y guarda este identificador para las solicitudes siguientes.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"nombre\": \"Ana Núñez\",\n  \"telefono\": \"2234-5678\",\n  \"correo_contacto\": \"ana.cliente@example.test\",\n  \"fecha_nacimiento\": \"1992-02-29\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"data\": {\n    \"id\": 1,\n    \"nombre\": \"Ana Núñez\",\n    \"telefono\": \"2234-5678\",\n    \"correo_contacto\": \"ana.cliente@example.test\",\n    \"fecha_nacimiento\": \"1992-02-29\",\n    \"created_at\": \"2026-05-04T12:00:00.000000Z\",\n    \"updated_at\": \"2026-05-04T12:00:00.000000Z\",\n    \"deleted_at\": null\n  }\n}"
+            },
+            {
+              "name": "Teléfono requerido",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "url": {
+                  "raw": "{{base_url}}/api/v1/clientes",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "clientes"
+                  ]
+                },
+                "description": "Requiere permiso de escritura. Copia data.id en cliente_id y guarda este identificador para las solicitudes siguientes.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"nombre\": \"Ana Núñez\",\n  \"telefono\": \"2234-5678\",\n  \"correo_contacto\": \"ana.cliente@example.test\",\n  \"fecha_nacimiento\": \"1992-02-29\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Unprocessable Entity",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"Escribe el teléfono del cliente.\",\n  \"errors\": {\n    \"telefono\": [\n      \"Escribe el teléfono del cliente.\"\n    ]\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Consultar cliente",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/clientes/{{cliente_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "clientes",
+                "{{cliente_id}}"
+              ]
+            },
+            "description": "Consulta un cliente activo."
+          },
+          "response": [
+            {
+              "name": "Ficha",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "url": {
+                  "raw": "{{base_url}}/api/v1/clientes/{{cliente_id}}",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "clientes",
+                    "{{cliente_id}}"
+                  ]
+                },
+                "description": "Consulta un cliente activo."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"data\": {\n    \"id\": 1,\n    \"nombre\": \"Ana Núñez\",\n    \"telefono\": \"2234-5678\",\n    \"correo_contacto\": \"ana.cliente@example.test\",\n    \"fecha_nacimiento\": \"1992-02-29\",\n    \"created_at\": \"2026-05-04T12:00:00.000000Z\",\n    \"updated_at\": \"2026-05-04T12:00:00.000000Z\",\n    \"deleted_at\": null\n  }\n}"
+            },
+            {
+              "name": "No encontrado",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "url": {
+                  "raw": "{{base_url}}/api/v1/clientes/{{cliente_id}}",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "clientes",
+                    "{{cliente_id}}"
+                  ]
+                },
+                "description": "Consulta un cliente activo."
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"No encontrado.\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Actualizar cliente",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/clientes/{{cliente_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "clientes",
+                "{{cliente_id}}"
+              ]
+            },
+            "description": "Edita los datos de atención de la ficha activa.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Ana Reyes\",\n  \"telefono\": \"2234-5678\",\n  \"correo_contacto\": \"ana.cliente@example.test\",\n  \"fecha_nacimiento\": \"1992-02-29\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "Cliente actualizado",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "url": {
+                  "raw": "{{base_url}}/api/v1/clientes/{{cliente_id}}",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "clientes",
+                    "{{cliente_id}}"
+                  ]
+                },
+                "description": "Edita los datos de atención de la ficha activa.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"nombre\": \"Ana Reyes\",\n  \"telefono\": \"2234-5678\",\n  \"correo_contacto\": \"ana.cliente@example.test\",\n  \"fecha_nacimiento\": \"1992-02-29\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"data\": {\n    \"id\": 1,\n    \"nombre\": \"Ana Reyes\",\n    \"telefono\": \"2234-5678\",\n    \"correo_contacto\": \"ana.cliente@example.test\",\n    \"fecha_nacimiento\": \"1992-02-29\",\n    \"created_at\": \"2026-05-04T12:00:00.000000Z\",\n    \"updated_at\": \"2026-05-04T12:00:00.000000Z\",\n    \"deleted_at\": null\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Eliminar cliente",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/clientes/{{cliente_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "clientes",
+                "{{cliente_id}}"
+              ]
+            },
+            "description": "Solo administrador. Ejecuta borrado suave."
+          },
+          "response": [
+            {
+              "name": "Eliminado",
+              "originalRequest": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "url": {
+                  "raw": "{{base_url}}/api/v1/clientes/{{cliente_id}}",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "clientes",
+                    "{{cliente_id}}"
+                  ]
+                },
+                "description": "Solo administrador. Ejecuta borrado suave."
+              },
+              "status": "No Content",
+              "code": 204,
+              "_postman_previewlanguage": "json",
+              "header": [],
+              "body": ""
+            },
+            {
+              "name": "Sin permiso",
+              "originalRequest": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "url": {
+                  "raw": "{{base_url}}/api/v1/clientes/{{cliente_id}}",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "clientes",
+                    "{{cliente_id}}"
+                  ]
+                },
+                "description": "Solo administrador. Ejecuta borrado suave."
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"This action is unauthorized.\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Papelera de clientes",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/clientes/papelera?per_page=10&page=1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "clientes",
+                "papelera"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "Ana",
+                  "disabled": true
+                },
+                {
+                  "key": "fecha_desde",
+                  "value": "2026-05-01",
+                  "disabled": true
+                },
+                {
+                  "key": "fecha_hasta",
+                  "value": "2026-05-31",
+                  "disabled": true
+                },
+                {
+                  "key": "per_page",
+                  "value": "10"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                }
+              ]
+            },
+            "description": "Solo administrador. Devuelve fichas eliminadas y admite los mismos criterios del listado."
+          },
+          "response": [
+            {
+              "name": "Papelera paginada",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "url": {
+                  "raw": "{{base_url}}/api/v1/clientes/papelera?per_page=10&page=1",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "clientes",
+                    "papelera"
+                  ],
+                  "query": [
+                    {
+                      "key": "q",
+                      "value": "Ana",
+                      "disabled": true
+                    },
+                    {
+                      "key": "fecha_desde",
+                      "value": "2026-05-01",
+                      "disabled": true
+                    },
+                    {
+                      "key": "fecha_hasta",
+                      "value": "2026-05-31",
+                      "disabled": true
+                    },
+                    {
+                      "key": "per_page",
+                      "value": "10"
+                    },
+                    {
+                      "key": "page",
+                      "value": "1"
+                    }
+                  ]
+                },
+                "description": "Solo administrador. Devuelve fichas eliminadas y admite los mismos criterios del listado."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"data\": [\n    {\n      \"id\": 1,\n      \"nombre\": \"Ana Núñez\",\n      \"telefono\": \"2234-5678\",\n      \"correo_contacto\": \"ana.cliente@example.test\",\n      \"fecha_nacimiento\": \"1992-02-29\",\n      \"created_at\": \"2026-05-04T12:00:00.000000Z\",\n      \"updated_at\": \"2026-05-04T12:00:00.000000Z\",\n      \"deleted_at\": \"2026-05-10T12:00:00.000000Z\"\n    }\n  ],\n  \"links\": {\n    \"first\": \"{{base_url}}/api/v1/clientes/papelera?page=1\",\n    \"last\": \"{{base_url}}/api/v1/clientes/papelera?page=1\",\n    \"prev\": null,\n    \"next\": null\n  },\n  \"meta\": {\n    \"current_page\": 1,\n    \"from\": 1,\n    \"last_page\": 1,\n    \"per_page\": 10,\n    \"to\": 1,\n    \"total\": 1\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Restaurar cliente",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/clientes/{{cliente_id}}/restaurar",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "clientes",
+                "{{cliente_id}}",
+                "restaurar"
+              ]
+            },
+            "description": "Solo administrador. Restaura una ficha que está en papelera."
+          },
+          "response": [
+            {
+              "name": "Cliente restaurado",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "url": {
+                  "raw": "{{base_url}}/api/v1/clientes/{{cliente_id}}/restaurar",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "clientes",
+                    "{{cliente_id}}",
+                    "restaurar"
+                  ]
+                },
+                "description": "Solo administrador. Restaura una ficha que está en papelera."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"data\": {\n    \"id\": 1,\n    \"nombre\": \"Ana Núñez\",\n    \"telefono\": \"2234-5678\",\n    \"correo_contacto\": \"ana.cliente@example.test\",\n    \"fecha_nacimiento\": \"1992-02-29\",\n    \"created_at\": \"2026-05-04T12:00:00.000000Z\",\n    \"updated_at\": \"2026-05-04T12:00:00.000000Z\",\n    \"deleted_at\": null\n  }\n}"
+            },
+            {
+              "name": "Ficha fuera de la papelera",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "url": {
+                  "raw": "{{base_url}}/api/v1/clientes/{{cliente_id}}/restaurar",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "clientes",
+                    "{{cliente_id}}",
+                    "restaurar"
+                  ]
+                },
+                "description": "Solo administrador. Restaura una ficha que está en papelera."
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"No encontrado.\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Empleados",
+      "item": [
+        {
+          "name": "Listar empleados",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/empleados?per_page=10&page=1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "empleados"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "Estilista",
+                  "disabled": true
+                },
+                {
+                  "key": "estado",
+                  "value": "activo",
+                  "disabled": true
+                },
+                {
+                  "key": "fecha_desde",
+                  "value": "2024-01-01",
+                  "disabled": true
+                },
+                {
+                  "key": "fecha_hasta",
+                  "value": "2024-12-31",
+                  "disabled": true
+                },
+                {
+                  "key": "per_page",
+                  "value": "10"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                }
+              ]
+            },
+            "description": "Busca por nombre o cargo. Estado y rango de ingreso son filtros exclusivos de administración. per_page admite 10, 20 o 50."
+          },
+          "response": [
+            {
+              "name": "Directorio para administración",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "url": {
+                  "raw": "{{base_url}}/api/v1/empleados?per_page=10&page=1",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "empleados"
+                  ],
+                  "query": [
+                    {
+                      "key": "q",
+                      "value": "Estilista",
+                      "disabled": true
+                    },
+                    {
+                      "key": "estado",
+                      "value": "activo",
+                      "disabled": true
+                    },
+                    {
+                      "key": "fecha_desde",
+                      "value": "2024-01-01",
+                      "disabled": true
+                    },
+                    {
+                      "key": "fecha_hasta",
+                      "value": "2024-12-31",
+                      "disabled": true
+                    },
+                    {
+                      "key": "per_page",
+                      "value": "10"
+                    },
+                    {
+                      "key": "page",
+                      "value": "1"
+                    }
+                  ]
+                },
+                "description": "Busca por nombre o cargo. Estado y rango de ingreso son filtros exclusivos de administración. per_page admite 10, 20 o 50."
+              },
+              "code": 200,
+              "status": "OK",
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"data\": [\n    {\n      \"id\": 1,\n      \"nombre\": \"Lucía Núñez\",\n      \"telefono\": \"+504 9234-5678\",\n      \"correo_contacto\": \"empleado@example.test\",\n      \"cargo\": \"Estilista\",\n      \"fecha_ingreso\": \"2024-01-08\",\n      \"estado\": \"activo\",\n      \"user_id\": null,\n      \"deleted_at\": null\n    }\n  ],\n  \"links\": {\n    \"first\": \"{{base_url}}/api/v1/empleados?page=1\",\n    \"last\": \"{{base_url}}/api/v1/empleados?page=1\",\n    \"prev\": null,\n    \"next\": null\n  },\n  \"meta\": {\n    \"current_page\": 1,\n    \"from\": 1,\n    \"last_page\": 1,\n    \"per_page\": 10,\n    \"to\": 1,\n    \"total\": 1\n  }\n}"
+            },
+            {
+              "name": "Directorio para recepción",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "url": {
+                  "raw": "{{base_url}}/api/v1/empleados?per_page=10&page=1",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "empleados"
+                  ],
+                  "query": [
+                    {
+                      "key": "q",
+                      "value": "Estilista",
+                      "disabled": true
+                    },
+                    {
+                      "key": "estado",
+                      "value": "activo",
+                      "disabled": true
+                    },
+                    {
+                      "key": "fecha_desde",
+                      "value": "2024-01-01",
+                      "disabled": true
+                    },
+                    {
+                      "key": "fecha_hasta",
+                      "value": "2024-12-31",
+                      "disabled": true
+                    },
+                    {
+                      "key": "per_page",
+                      "value": "10"
+                    },
+                    {
+                      "key": "page",
+                      "value": "1"
+                    }
+                  ]
+                },
+                "description": "Busca por nombre o cargo. Estado y rango de ingreso son filtros exclusivos de administración. per_page admite 10, 20 o 50."
+              },
+              "code": 200,
+              "status": "OK",
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"data\": [\n    {\n      \"id\": 1,\n      \"nombre\": \"Lucía Núñez\",\n      \"cargo\": \"Estilista\"\n    }\n  ],\n  \"links\": {\n    \"first\": \"{{base_url}}/api/v1/empleados?page=1\",\n    \"last\": \"{{base_url}}/api/v1/empleados?page=1\",\n    \"prev\": null,\n    \"next\": null\n  },\n  \"meta\": {\n    \"current_page\": 1,\n    \"from\": 1,\n    \"last_page\": 1,\n    \"per_page\": 10,\n    \"to\": 1,\n    \"total\": 1\n  }\n}"
+            },
+            {
+              "name": "Autenticación requerida",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "url": {
+                  "raw": "{{base_url}}/api/v1/empleados?per_page=10&page=1",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "empleados"
+                  ],
+                  "query": [
+                    {
+                      "key": "q",
+                      "value": "Estilista",
+                      "disabled": true
+                    },
+                    {
+                      "key": "estado",
+                      "value": "activo",
+                      "disabled": true
+                    },
+                    {
+                      "key": "fecha_desde",
+                      "value": "2024-01-01",
+                      "disabled": true
+                    },
+                    {
+                      "key": "fecha_hasta",
+                      "value": "2024-12-31",
+                      "disabled": true
+                    },
+                    {
+                      "key": "per_page",
+                      "value": "10"
+                    },
+                    {
+                      "key": "page",
+                      "value": "1"
+                    }
+                  ]
+                },
+                "description": "Busca por nombre o cargo. Estado y rango de ingreso son filtros exclusivos de administración. per_page admite 10, 20 o 50."
+              },
+              "code": 401,
+              "status": "Unauthorized",
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"Unauthenticated.\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Crear empleado",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/empleados",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "empleados"
+              ]
+            },
+            "description": "Solo administración. Copia data.id en empleado_id. user_id admite null o una cuenta disponible con rol empleado.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Lucía Núñez\",\n  \"telefono\": \"+504 9234-5678\",\n  \"correo_contacto\": \"empleado@example.test\",\n  \"cargo\": \"Estilista\",\n  \"fecha_ingreso\": \"2024-01-08\",\n  \"estado\": \"activo\",\n  \"user_id\": null\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "Ficha creada",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "url": {
+                  "raw": "{{base_url}}/api/v1/empleados",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "empleados"
+                  ]
+                },
+                "description": "Solo administración. Copia data.id en empleado_id. user_id admite null o una cuenta disponible con rol empleado.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"nombre\": \"Lucía Núñez\",\n  \"telefono\": \"+504 9234-5678\",\n  \"correo_contacto\": \"empleado@example.test\",\n  \"cargo\": \"Estilista\",\n  \"fecha_ingreso\": \"2024-01-08\",\n  \"estado\": \"activo\",\n  \"user_id\": null\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "code": 201,
+              "status": "Created",
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"data\": {\n    \"id\": 1,\n    \"nombre\": \"Lucía Núñez\",\n    \"telefono\": \"+504 9234-5678\",\n    \"correo_contacto\": \"empleado@example.test\",\n    \"cargo\": \"Estilista\",\n    \"fecha_ingreso\": \"2024-01-08\",\n    \"estado\": \"activo\",\n    \"user_id\": null,\n    \"deleted_at\": null\n  }\n}"
+            },
+            {
+              "name": "Datos inválidos",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "url": {
+                  "raw": "{{base_url}}/api/v1/empleados",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "empleados"
+                  ]
+                },
+                "description": "Solo administración. Copia data.id en empleado_id. user_id admite null o una cuenta disponible con rol empleado.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"nombre\": \"Lucía Núñez\",\n  \"telefono\": \"+504 9234-5678\",\n  \"correo_contacto\": \"empleado@example.test\",\n  \"cargo\": \"Estilista\",\n  \"fecha_ingreso\": \"2024-01-08\",\n  \"estado\": \"activo\",\n  \"user_id\": null\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "code": 422,
+              "status": "Unprocessable Entity",
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"La cuenta seleccionada debe tener el rol empleado.\",\n  \"errors\": {\n    \"user_id\": [\n      \"La cuenta seleccionada debe tener el rol empleado.\"\n    ]\n  }\n}"
+            },
+            {
+              "name": "Sin permiso",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "url": {
+                  "raw": "{{base_url}}/api/v1/empleados",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "empleados"
+                  ]
+                },
+                "description": "Solo administración. Copia data.id en empleado_id. user_id admite null o una cuenta disponible con rol empleado.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"nombre\": \"Lucía Núñez\",\n  \"telefono\": \"+504 9234-5678\",\n  \"correo_contacto\": \"empleado@example.test\",\n  \"cargo\": \"Estilista\",\n  \"fecha_ingreso\": \"2024-01-08\",\n  \"estado\": \"activo\",\n  \"user_id\": null\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "code": 403,
+              "status": "Forbidden",
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"This action is unauthorized.\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Consultar empleado",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/empleados/{{empleado_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "empleados",
+                "{{empleado_id}}"
+              ]
+            },
+            "description": "Recepción solo consulta nombre y cargo si la ficha está activa."
+          },
+          "response": [
+            {
+              "name": "Ficha",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "url": {
+                  "raw": "{{base_url}}/api/v1/empleados/{{empleado_id}}",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "empleados",
+                    "{{empleado_id}}"
+                  ]
+                },
+                "description": "Recepción solo consulta nombre y cargo si la ficha está activa."
+              },
+              "code": 200,
+              "status": "OK",
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"data\": {\n    \"id\": 1,\n    \"nombre\": \"Lucía Núñez\",\n    \"telefono\": \"+504 9234-5678\",\n    \"correo_contacto\": \"empleado@example.test\",\n    \"cargo\": \"Estilista\",\n    \"fecha_ingreso\": \"2024-01-08\",\n    \"estado\": \"activo\",\n    \"user_id\": null,\n    \"deleted_at\": null\n  }\n}"
+            },
+            {
+              "name": "Ficha no encontrada",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "url": {
+                  "raw": "{{base_url}}/api/v1/empleados/{{empleado_id}}",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "empleados",
+                    "{{empleado_id}}"
+                  ]
+                },
+                "description": "Recepción solo consulta nombre y cargo si la ficha está activa."
+              },
+              "code": 404,
+              "status": "Not Found",
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"No se encontró la ficha en el estado solicitado.\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Actualizar empleado",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/empleados/{{empleado_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "empleados",
+                "{{empleado_id}}"
+              ]
+            },
+            "description": "Solo administración. Envía los campos obligatorios. user_id nulo desvincula la cuenta.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Lucía Núñez\",\n  \"telefono\": \"+504 9234-5678\",\n  \"correo_contacto\": \"empleado@example.test\",\n  \"cargo\": \"Manicurista\",\n  \"fecha_ingreso\": \"2024-01-08\",\n  \"estado\": \"activo\",\n  \"user_id\": null\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "Ficha",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "url": {
+                  "raw": "{{base_url}}/api/v1/empleados/{{empleado_id}}",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "empleados",
+                    "{{empleado_id}}"
+                  ]
+                },
+                "description": "Solo administración. Envía los campos obligatorios. user_id nulo desvincula la cuenta.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"nombre\": \"Lucía Núñez\",\n  \"telefono\": \"+504 9234-5678\",\n  \"correo_contacto\": \"empleado@example.test\",\n  \"cargo\": \"Manicurista\",\n  \"fecha_ingreso\": \"2024-01-08\",\n  \"estado\": \"activo\",\n  \"user_id\": null\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "code": 200,
+              "status": "OK",
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"data\": {\n    \"id\": 1,\n    \"nombre\": \"Lucía Núñez\",\n    \"telefono\": \"+504 9234-5678\",\n    \"correo_contacto\": \"empleado@example.test\",\n    \"cargo\": \"Manicurista\",\n    \"fecha_ingreso\": \"2024-01-08\",\n    \"estado\": \"activo\",\n    \"user_id\": null,\n    \"deleted_at\": null\n  }\n}"
+            },
+            {
+              "name": "Sin permiso",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "url": {
+                  "raw": "{{base_url}}/api/v1/empleados/{{empleado_id}}",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "empleados",
+                    "{{empleado_id}}"
+                  ]
+                },
+                "description": "Solo administración. Envía los campos obligatorios. user_id nulo desvincula la cuenta.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"nombre\": \"Lucía Núñez\",\n  \"telefono\": \"+504 9234-5678\",\n  \"correo_contacto\": \"empleado@example.test\",\n  \"cargo\": \"Manicurista\",\n  \"fecha_ingreso\": \"2024-01-08\",\n  \"estado\": \"activo\",\n  \"user_id\": null\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "code": 403,
+              "status": "Forbidden",
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"This action is unauthorized.\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Eliminar empleado",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/empleados/{{empleado_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "empleados",
+                "{{empleado_id}}"
+              ]
+            },
+            "description": "Envía una ficha a papelera mediante borrado suave. Solo administración."
+          },
+          "response": [
+            {
+              "name": "Eliminado",
+              "originalRequest": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "url": {
+                  "raw": "{{base_url}}/api/v1/empleados/{{empleado_id}}",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "empleados",
+                    "{{empleado_id}}"
+                  ]
+                },
+                "description": "Envía una ficha a papelera mediante borrado suave. Solo administración."
+              },
+              "code": 204,
+              "status": "No Content",
+              "_postman_previewlanguage": "json",
+              "header": [],
+              "body": ""
+            },
+            {
+              "name": "Sin permiso",
+              "originalRequest": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "url": {
+                  "raw": "{{base_url}}/api/v1/empleados/{{empleado_id}}",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "empleados",
+                    "{{empleado_id}}"
+                  ]
+                },
+                "description": "Envía una ficha a papelera mediante borrado suave. Solo administración."
+              },
+              "code": 403,
+              "status": "Forbidden",
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"This action is unauthorized.\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Papelera de empleados",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/empleados/papelera?per_page=10&page=1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "empleados",
+                "papelera"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "Estilista",
+                  "disabled": true
+                },
+                {
+                  "key": "estado",
+                  "value": "activo",
+                  "disabled": true
+                },
+                {
+                  "key": "fecha_desde",
+                  "value": "2024-01-01",
+                  "disabled": true
+                },
+                {
+                  "key": "fecha_hasta",
+                  "value": "2024-12-31",
+                  "disabled": true
+                },
+                {
+                  "key": "per_page",
+                  "value": "10"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                }
+              ]
+            },
+            "description": "Lista fichas eliminadas con los mismos filtros. Solo administración."
+          },
+          "response": [
+            {
+              "name": "Papelera paginada",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "url": {
+                  "raw": "{{base_url}}/api/v1/empleados/papelera?per_page=10&page=1",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "empleados",
+                    "papelera"
+                  ],
+                  "query": [
+                    {
+                      "key": "q",
+                      "value": "Estilista",
+                      "disabled": true
+                    },
+                    {
+                      "key": "estado",
+                      "value": "activo",
+                      "disabled": true
+                    },
+                    {
+                      "key": "fecha_desde",
+                      "value": "2024-01-01",
+                      "disabled": true
+                    },
+                    {
+                      "key": "fecha_hasta",
+                      "value": "2024-12-31",
+                      "disabled": true
+                    },
+                    {
+                      "key": "per_page",
+                      "value": "10"
+                    },
+                    {
+                      "key": "page",
+                      "value": "1"
+                    }
+                  ]
+                },
+                "description": "Lista fichas eliminadas con los mismos filtros. Solo administración."
+              },
+              "code": 200,
+              "status": "OK",
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"data\": [\n    {\n      \"id\": 1,\n      \"nombre\": \"Lucía Núñez\",\n      \"telefono\": \"+504 9234-5678\",\n      \"correo_contacto\": \"empleado@example.test\",\n      \"cargo\": \"Estilista\",\n      \"fecha_ingreso\": \"2024-01-08\",\n      \"estado\": \"activo\",\n      \"user_id\": null,\n      \"deleted_at\": \"2026-12-11T12:00:00.000000Z\"\n    }\n  ],\n  \"links\": {\n    \"first\": \"{{base_url}}/api/v1/empleados/papelera?page=1\",\n    \"last\": \"{{base_url}}/api/v1/empleados/papelera?page=1\",\n    \"prev\": null,\n    \"next\": null\n  },\n  \"meta\": {\n    \"current_page\": 1,\n    \"from\": 1,\n    \"last_page\": 1,\n    \"per_page\": 10,\n    \"to\": 1,\n    \"total\": 1\n  }\n}"
+            },
+            {
+              "name": "Sin permiso",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "url": {
+                  "raw": "{{base_url}}/api/v1/empleados/papelera?per_page=10&page=1",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "empleados",
+                    "papelera"
+                  ],
+                  "query": [
+                    {
+                      "key": "q",
+                      "value": "Estilista",
+                      "disabled": true
+                    },
+                    {
+                      "key": "estado",
+                      "value": "activo",
+                      "disabled": true
+                    },
+                    {
+                      "key": "fecha_desde",
+                      "value": "2024-01-01",
+                      "disabled": true
+                    },
+                    {
+                      "key": "fecha_hasta",
+                      "value": "2024-12-31",
+                      "disabled": true
+                    },
+                    {
+                      "key": "per_page",
+                      "value": "10"
+                    },
+                    {
+                      "key": "page",
+                      "value": "1"
+                    }
+                  ]
+                },
+                "description": "Lista fichas eliminadas con los mismos filtros. Solo administración."
+              },
+              "code": 403,
+              "status": "Forbidden",
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"This action is unauthorized.\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Restaurar empleado",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/empleados/{{empleado_id}}/restaurar",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "empleados",
+                "{{empleado_id}}",
+                "restaurar"
+              ]
+            },
+            "description": "Recupera una ficha de la papelera sin cambiar su estado laboral. Solo administración."
+          },
+          "response": [
+            {
+              "name": "Ficha",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "url": {
+                  "raw": "{{base_url}}/api/v1/empleados/{{empleado_id}}/restaurar",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "empleados",
+                    "{{empleado_id}}",
+                    "restaurar"
+                  ]
+                },
+                "description": "Recupera una ficha de la papelera sin cambiar su estado laboral. Solo administración."
+              },
+              "code": 200,
+              "status": "OK",
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"data\": {\n    \"id\": 1,\n    \"nombre\": \"Lucía Núñez\",\n    \"telefono\": \"+504 9234-5678\",\n    \"correo_contacto\": \"empleado@example.test\",\n    \"cargo\": \"Estilista\",\n    \"fecha_ingreso\": \"2024-01-08\",\n    \"estado\": \"activo\",\n    \"user_id\": null,\n    \"deleted_at\": null\n  }\n}"
+            },
+            {
+              "name": "Ficha no encontrada",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "url": {
+                  "raw": "{{base_url}}/api/v1/empleados/{{empleado_id}}/restaurar",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "empleados",
+                    "{{empleado_id}}",
+                    "restaurar"
+                  ]
+                },
+                "description": "Recupera una ficha de la papelera sin cambiar su estado laboral. Solo administración."
+              },
+              "code": 404,
+              "status": "Not Found",
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"No se encontró la ficha en el estado solicitado.\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Servicios",
+      "item": [
+        {
+          "name": "Listar servicios",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/servicios?page=1&per_page=10",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "servicios"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "corte",
+                  "disabled": true
+                },
+                {
+                  "key": "categoria",
+                  "value": "Cabello",
+                  "disabled": true
+                },
+                {
+                  "key": "estado",
+                  "value": "activo",
+                  "disabled": true
+                },
+                {
+                  "key": "precio_desde",
+                  "value": "100",
+                  "disabled": true
+                },
+                {
+                  "key": "precio_hasta",
+                  "value": "600",
+                  "disabled": true
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "per_page",
+                  "value": "10"
+                }
+              ]
+            },
+            "description": "Habilita los criterios deseados en Params. El estado es un filtro exclusivo de administración."
+          },
+          "response": [
+            {
+              "name": "Listado paginado de administración",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "url": {
+                  "raw": "{{base_url}}/api/v1/servicios?page=1&per_page=10",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "servicios"
+                  ],
+                  "query": [
+                    {
+                      "key": "q",
+                      "value": "corte",
+                      "disabled": true
+                    },
+                    {
+                      "key": "categoria",
+                      "value": "Cabello",
+                      "disabled": true
+                    },
+                    {
+                      "key": "estado",
+                      "value": "activo",
+                      "disabled": true
+                    },
+                    {
+                      "key": "precio_desde",
+                      "value": "100",
+                      "disabled": true
+                    },
+                    {
+                      "key": "precio_hasta",
+                      "value": "600",
+                      "disabled": true
+                    },
+                    {
+                      "key": "page",
+                      "value": "1"
+                    },
+                    {
+                      "key": "per_page",
+                      "value": "10"
+                    }
+                  ]
+                },
+                "description": "Habilita los criterios deseados en Params. El estado es un filtro exclusivo de administración."
+              },
+              "code": 200,
+              "status": "OK",
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"data\": [\n    {\n      \"id\": 1,\n      \"nombre\": \"Corte personalizado\",\n      \"categoria\": \"Cabello\",\n      \"descripcion\": \"Corte y secado con acabado de salón.\",\n      \"precio\": \"350.00\",\n      \"duracion_minutos\": 45,\n      \"estado\": \"activo\",\n      \"imagen_url\": null,\n      \"deleted_at\": null\n    }\n  ],\n  \"links\": {\n    \"first\": \"{{base_url}}/api/v1/servicios?page=1\",\n    \"last\": \"{{base_url}}/api/v1/servicios?page=1\",\n    \"prev\": null,\n    \"next\": null\n  },\n  \"meta\": {\n    \"current_page\": 1,\n    \"from\": 1,\n    \"last_page\": 1,\n    \"per_page\": 10,\n    \"to\": 1,\n    \"total\": 1\n  }\n}"
+            },
+            {
+              "name": "Sin token",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "url": {
+                  "raw": "{{base_url}}/api/v1/servicios?page=1&per_page=10",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "servicios"
+                  ],
+                  "query": [
+                    {
+                      "key": "q",
+                      "value": "corte",
+                      "disabled": true
+                    },
+                    {
+                      "key": "categoria",
+                      "value": "Cabello",
+                      "disabled": true
+                    },
+                    {
+                      "key": "estado",
+                      "value": "activo",
+                      "disabled": true
+                    },
+                    {
+                      "key": "precio_desde",
+                      "value": "100",
+                      "disabled": true
+                    },
+                    {
+                      "key": "precio_hasta",
+                      "value": "600",
+                      "disabled": true
+                    },
+                    {
+                      "key": "page",
+                      "value": "1"
+                    },
+                    {
+                      "key": "per_page",
+                      "value": "10"
+                    }
+                  ]
+                },
+                "description": "Habilita los criterios deseados en Params. El estado es un filtro exclusivo de administración."
+              },
+              "code": 401,
+              "status": "Unauthorized",
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"Unauthenticated.\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Crear servicio",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/servicios",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "servicios"
+              ]
+            },
+            "description": "Solo administración. Copia data.id en servicio_id.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Corte personalizado\",\n  \"categoria\": \"Cabello\",\n  \"descripcion\": \"Corte y secado con acabado de salón.\",\n  \"precio\": \"350.00\",\n  \"duracion_minutos\": 45,\n  \"estado\": \"activo\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "Servicio creado",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "url": {
+                  "raw": "{{base_url}}/api/v1/servicios",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "servicios"
+                  ]
+                },
+                "description": "Solo administración. Copia data.id en servicio_id.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"nombre\": \"Corte personalizado\",\n  \"categoria\": \"Cabello\",\n  \"descripcion\": \"Corte y secado con acabado de salón.\",\n  \"precio\": \"350.00\",\n  \"duracion_minutos\": 45,\n  \"estado\": \"activo\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "code": 201,
+              "status": "Created",
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"data\": {\n    \"id\": 1,\n    \"nombre\": \"Corte personalizado\",\n    \"categoria\": \"Cabello\",\n    \"descripcion\": \"Corte y secado con acabado de salón.\",\n    \"precio\": \"350.00\",\n    \"duracion_minutos\": 45,\n    \"estado\": \"activo\",\n    \"imagen_url\": null,\n    \"deleted_at\": null\n  }\n}"
+            },
+            {
+              "name": "Precio incorrecto",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "url": {
+                  "raw": "{{base_url}}/api/v1/servicios",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "servicios"
+                  ]
+                },
+                "description": "Solo administración. Copia data.id en servicio_id.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"nombre\": \"Corte personalizado\",\n  \"categoria\": \"Cabello\",\n  \"descripcion\": \"Corte y secado con acabado de salón.\",\n  \"precio\": \"350.00\",\n  \"duracion_minutos\": 45,\n  \"estado\": \"activo\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "code": 422,
+              "status": "Unprocessable Entity",
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"El precio debe ser mayor que cero.\",\n  \"errors\": {\n    \"precio\": [\n      \"El precio debe ser mayor que cero.\"\n    ]\n  }\n}"
+            },
+            {
+              "name": "Sin permiso",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "url": {
+                  "raw": "{{base_url}}/api/v1/servicios",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "servicios"
+                  ]
+                },
+                "description": "Solo administración. Copia data.id en servicio_id.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"nombre\": \"Corte personalizado\",\n  \"categoria\": \"Cabello\",\n  \"descripcion\": \"Corte y secado con acabado de salón.\",\n  \"precio\": \"350.00\",\n  \"duracion_minutos\": 45,\n  \"estado\": \"activo\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "code": 403,
+              "status": "Forbidden",
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"This action is unauthorized.\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Consultar servicio",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/servicios/{{servicio_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "servicios",
+                "{{servicio_id}}"
+              ]
+            },
+            "description": "Recepción y empleados pueden consultar los datos operativos de fichas activas."
+          },
+          "response": [
+            {
+              "name": "Ficha",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "url": {
+                  "raw": "{{base_url}}/api/v1/servicios/{{servicio_id}}",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "servicios",
+                    "{{servicio_id}}"
+                  ]
+                },
+                "description": "Recepción y empleados pueden consultar los datos operativos de fichas activas."
+              },
+              "code": 200,
+              "status": "OK",
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"data\": {\n    \"id\": 1,\n    \"nombre\": \"Corte personalizado\",\n    \"categoria\": \"Cabello\",\n    \"descripcion\": \"Corte y secado con acabado de salón.\",\n    \"precio\": \"350.00\",\n    \"duracion_minutos\": 45,\n    \"estado\": \"activo\",\n    \"imagen_url\": null,\n    \"deleted_at\": null\n  }\n}"
+            },
+            {
+              "name": "Fuera del estado solicitado",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "url": {
+                  "raw": "{{base_url}}/api/v1/servicios/{{servicio_id}}",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "servicios",
+                    "{{servicio_id}}"
+                  ]
+                },
+                "description": "Recepción y empleados pueden consultar los datos operativos de fichas activas."
+              },
+              "code": 404,
+              "status": "Not Found",
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"No se encontró el servicio.\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Actualizar servicio",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/servicios/{{servicio_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "servicios",
+                "{{servicio_id}}"
+              ]
+            },
+            "description": "Actualiza los datos del servicio. Usa la solicitud de imagen para reemplazar la foto.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Corte personalizado\",\n  \"categoria\": \"Cabello\",\n  \"descripcion\": \"Corte y secado con acabado de salón.\",\n  \"precio\": \"390.00\",\n  \"duracion_minutos\": 45,\n  \"estado\": \"activo\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "Ficha",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "url": {
+                  "raw": "{{base_url}}/api/v1/servicios/{{servicio_id}}",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "servicios",
+                    "{{servicio_id}}"
+                  ]
+                },
+                "description": "Actualiza los datos del servicio. Usa la solicitud de imagen para reemplazar la foto.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"nombre\": \"Corte personalizado\",\n  \"categoria\": \"Cabello\",\n  \"descripcion\": \"Corte y secado con acabado de salón.\",\n  \"precio\": \"390.00\",\n  \"duracion_minutos\": 45,\n  \"estado\": \"activo\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "code": 200,
+              "status": "OK",
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"data\": {\n    \"id\": 1,\n    \"nombre\": \"Corte personalizado\",\n    \"categoria\": \"Cabello\",\n    \"descripcion\": \"Corte y secado con acabado de salón.\",\n    \"precio\": \"390.00\",\n    \"duracion_minutos\": 45,\n    \"estado\": \"activo\",\n    \"imagen_url\": null,\n    \"deleted_at\": null\n  }\n}"
+            },
+            {
+              "name": "Sin permiso",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "url": {
+                  "raw": "{{base_url}}/api/v1/servicios/{{servicio_id}}",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "servicios",
+                    "{{servicio_id}}"
+                  ]
+                },
+                "description": "Actualiza los datos del servicio. Usa la solicitud de imagen para reemplazar la foto.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"nombre\": \"Corte personalizado\",\n  \"categoria\": \"Cabello\",\n  \"descripcion\": \"Corte y secado con acabado de salón.\",\n  \"precio\": \"390.00\",\n  \"duracion_minutos\": 45,\n  \"estado\": \"activo\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "code": 403,
+              "status": "Forbidden",
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"This action is unauthorized.\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Actualizar servicio con imagen",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/servicios/{{servicio_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "servicios",
+                "{{servicio_id}}"
+              ]
+            },
+            "description": "Selecciona un archivo JPEG, PNG o WebP. El campo _method=PUT permite usar multipart en PHP.",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "_method",
+                  "value": "PUT",
+                  "type": "text"
+                },
+                {
+                  "key": "nombre",
+                  "value": "Corte personalizado",
+                  "type": "text"
+                },
+                {
+                  "key": "categoria",
+                  "value": "Cabello",
+                  "type": "text"
+                },
+                {
+                  "key": "descripcion",
+                  "value": "Corte y secado con acabado de salón.",
+                  "type": "text"
+                },
+                {
+                  "key": "precio",
+                  "value": "350.00",
+                  "type": "text"
+                },
+                {
+                  "key": "duracion_minutos",
+                  "value": "45",
+                  "type": "text"
+                },
+                {
+                  "key": "estado",
+                  "value": "activo",
+                  "type": "text"
+                },
+                {
+                  "key": "imagen",
+                  "type": "file",
+                  "src": []
+                }
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "Ficha",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "url": {
+                  "raw": "{{base_url}}/api/v1/servicios/{{servicio_id}}",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "servicios",
+                    "{{servicio_id}}"
+                  ]
+                },
+                "description": "Selecciona un archivo JPEG, PNG o WebP. El campo _method=PUT permite usar multipart en PHP.",
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    {
+                      "key": "_method",
+                      "value": "PUT",
+                      "type": "text"
+                    },
+                    {
+                      "key": "nombre",
+                      "value": "Corte personalizado",
+                      "type": "text"
+                    },
+                    {
+                      "key": "categoria",
+                      "value": "Cabello",
+                      "type": "text"
+                    },
+                    {
+                      "key": "descripcion",
+                      "value": "Corte y secado con acabado de salón.",
+                      "type": "text"
+                    },
+                    {
+                      "key": "precio",
+                      "value": "350.00",
+                      "type": "text"
+                    },
+                    {
+                      "key": "duracion_minutos",
+                      "value": "45",
+                      "type": "text"
+                    },
+                    {
+                      "key": "estado",
+                      "value": "activo",
+                      "type": "text"
+                    },
+                    {
+                      "key": "imagen",
+                      "type": "file",
+                      "src": []
+                    }
+                  ]
+                }
+              },
+              "code": 200,
+              "status": "OK",
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"data\": {\n    \"id\": 1,\n    \"nombre\": \"Corte personalizado\",\n    \"categoria\": \"Cabello\",\n    \"descripcion\": \"Corte y secado con acabado de salón.\",\n    \"precio\": \"350.00\",\n    \"duracion_minutos\": 45,\n    \"estado\": \"activo\",\n    \"imagen_url\": \"{{base_url}}/servicios/1/imagen\",\n    \"deleted_at\": null\n  }\n}"
+            },
+            {
+              "name": "Imagen inválida",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "url": {
+                  "raw": "{{base_url}}/api/v1/servicios/{{servicio_id}}",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "servicios",
+                    "{{servicio_id}}"
+                  ]
+                },
+                "description": "Selecciona un archivo JPEG, PNG o WebP. El campo _method=PUT permite usar multipart en PHP.",
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    {
+                      "key": "_method",
+                      "value": "PUT",
+                      "type": "text"
+                    },
+                    {
+                      "key": "nombre",
+                      "value": "Corte personalizado",
+                      "type": "text"
+                    },
+                    {
+                      "key": "categoria",
+                      "value": "Cabello",
+                      "type": "text"
+                    },
+                    {
+                      "key": "descripcion",
+                      "value": "Corte y secado con acabado de salón.",
+                      "type": "text"
+                    },
+                    {
+                      "key": "precio",
+                      "value": "350.00",
+                      "type": "text"
+                    },
+                    {
+                      "key": "duracion_minutos",
+                      "value": "45",
+                      "type": "text"
+                    },
+                    {
+                      "key": "estado",
+                      "value": "activo",
+                      "type": "text"
+                    },
+                    {
+                      "key": "imagen",
+                      "type": "file",
+                      "src": []
+                    }
+                  ]
+                }
+              },
+              "code": 422,
+              "status": "Unprocessable Entity",
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"Selecciona una imagen válida.\",\n  \"errors\": {\n    \"imagen\": [\n      \"Selecciona una imagen válida.\"\n    ]\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Eliminar servicio",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/servicios/{{servicio_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "servicios",
+                "{{servicio_id}}"
+              ]
+            },
+            "description": "Solo administración. Envía el servicio a la papelera."
+          },
+          "response": [
+            {
+              "name": "Borrado suave",
+              "originalRequest": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "url": {
+                  "raw": "{{base_url}}/api/v1/servicios/{{servicio_id}}",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "servicios",
+                    "{{servicio_id}}"
+                  ]
+                },
+                "description": "Solo administración. Envía el servicio a la papelera."
+              },
+              "code": 204,
+              "status": "No Content",
+              "_postman_previewlanguage": "json",
+              "header": [],
+              "body": ""
+            },
+            {
+              "name": "Sin permiso",
+              "originalRequest": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "url": {
+                  "raw": "{{base_url}}/api/v1/servicios/{{servicio_id}}",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "servicios",
+                    "{{servicio_id}}"
+                  ]
+                },
+                "description": "Solo administración. Envía el servicio a la papelera."
+              },
+              "code": 403,
+              "status": "Forbidden",
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"This action is unauthorized.\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Papelera de servicios",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/servicios/papelera?page=1&per_page=10",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "servicios",
+                "papelera"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "corte",
+                  "disabled": true
+                },
+                {
+                  "key": "categoria",
+                  "value": "Cabello",
+                  "disabled": true
+                },
+                {
+                  "key": "estado",
+                  "value": "activo",
+                  "disabled": true
+                },
+                {
+                  "key": "precio_desde",
+                  "value": "100",
+                  "disabled": true
+                },
+                {
+                  "key": "precio_hasta",
+                  "value": "600",
+                  "disabled": true
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "per_page",
+                  "value": "10"
+                }
+              ]
+            },
+            "description": "Solo administración. Admite los mismos filtros que el listado interno."
+          },
+          "response": [
+            {
+              "name": "Papelera paginada",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "url": {
+                  "raw": "{{base_url}}/api/v1/servicios/papelera?page=1&per_page=10",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "servicios",
+                    "papelera"
+                  ],
+                  "query": [
+                    {
+                      "key": "q",
+                      "value": "corte",
+                      "disabled": true
+                    },
+                    {
+                      "key": "categoria",
+                      "value": "Cabello",
+                      "disabled": true
+                    },
+                    {
+                      "key": "estado",
+                      "value": "activo",
+                      "disabled": true
+                    },
+                    {
+                      "key": "precio_desde",
+                      "value": "100",
+                      "disabled": true
+                    },
+                    {
+                      "key": "precio_hasta",
+                      "value": "600",
+                      "disabled": true
+                    },
+                    {
+                      "key": "page",
+                      "value": "1"
+                    },
+                    {
+                      "key": "per_page",
+                      "value": "10"
+                    }
+                  ]
+                },
+                "description": "Solo administración. Admite los mismos filtros que el listado interno."
+              },
+              "code": 200,
+              "status": "OK",
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"data\": [\n    {\n      \"id\": 1,\n      \"nombre\": \"Corte personalizado\",\n      \"categoria\": \"Cabello\",\n      \"descripcion\": \"Corte y secado con acabado de salón.\",\n      \"precio\": \"350.00\",\n      \"duracion_minutos\": 45,\n      \"estado\": \"activo\",\n      \"imagen_url\": null,\n      \"deleted_at\": \"2026-12-11T12:00:00.000000Z\"\n    }\n  ],\n  \"links\": {\n    \"first\": \"{{base_url}}/api/v1/servicios/papelera?page=1\",\n    \"last\": \"{{base_url}}/api/v1/servicios/papelera?page=1\",\n    \"prev\": null,\n    \"next\": null\n  },\n  \"meta\": {\n    \"current_page\": 1,\n    \"from\": 1,\n    \"last_page\": 1,\n    \"per_page\": 10,\n    \"to\": 1,\n    \"total\": 1\n  }\n}"
+            },
+            {
+              "name": "Sin permiso",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "url": {
+                  "raw": "{{base_url}}/api/v1/servicios/papelera?page=1&per_page=10",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "servicios",
+                    "papelera"
+                  ],
+                  "query": [
+                    {
+                      "key": "q",
+                      "value": "corte",
+                      "disabled": true
+                    },
+                    {
+                      "key": "categoria",
+                      "value": "Cabello",
+                      "disabled": true
+                    },
+                    {
+                      "key": "estado",
+                      "value": "activo",
+                      "disabled": true
+                    },
+                    {
+                      "key": "precio_desde",
+                      "value": "100",
+                      "disabled": true
+                    },
+                    {
+                      "key": "precio_hasta",
+                      "value": "600",
+                      "disabled": true
+                    },
+                    {
+                      "key": "page",
+                      "value": "1"
+                    },
+                    {
+                      "key": "per_page",
+                      "value": "10"
+                    }
+                  ]
+                },
+                "description": "Solo administración. Admite los mismos filtros que el listado interno."
+              },
+              "code": 403,
+              "status": "Forbidden",
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"This action is unauthorized.\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Restaurar servicio",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/servicios/{{servicio_id}}/restaurar",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "servicios",
+                "{{servicio_id}}",
+                "restaurar"
+              ]
+            },
+            "description": "Conserva el estado anterior. Si estaba activo, vuelve al catálogo."
+          },
+          "response": [
+            {
+              "name": "Ficha",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "url": {
+                  "raw": "{{base_url}}/api/v1/servicios/{{servicio_id}}/restaurar",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "servicios",
+                    "{{servicio_id}}",
+                    "restaurar"
+                  ]
+                },
+                "description": "Conserva el estado anterior. Si estaba activo, vuelve al catálogo."
+              },
+              "code": 200,
+              "status": "OK",
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"data\": {\n    \"id\": 1,\n    \"nombre\": \"Corte personalizado\",\n    \"categoria\": \"Cabello\",\n    \"descripcion\": \"Corte y secado con acabado de salón.\",\n    \"precio\": \"350.00\",\n    \"duracion_minutos\": 45,\n    \"estado\": \"activo\",\n    \"imagen_url\": null,\n    \"deleted_at\": null\n  }\n}"
+            },
+            {
+              "name": "Fuera del estado solicitado",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "url": {
+                  "raw": "{{base_url}}/api/v1/servicios/{{servicio_id}}/restaurar",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "servicios",
+                    "{{servicio_id}}",
+                    "restaurar"
+                  ]
+                },
+                "description": "Conserva el estado anterior. Si estaba activo, vuelve al catálogo."
+              },
+              "code": 404,
+              "status": "Not Found",
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"No se encontró el servicio.\"\n}"
             }
           ]
         }

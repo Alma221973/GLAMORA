@@ -40,8 +40,10 @@ class AuthController extends Controller
             UserRole::Administrador => [
                 'clientes:leer', 'clientes:escribir', 'clientes:administrar',
                 'empleados:leer', 'empleados:escribir', 'empleados:administrar',
+                'servicios:leer', 'servicios:escribir', 'servicios:administrar',
             ],
-            UserRole::RecepcionistaCajero => ['clientes:leer', 'clientes:escribir', 'empleados:leer'],
+            UserRole::RecepcionistaCajero => ['clientes:leer', 'clientes:escribir', 'empleados:leer', 'servicios:leer'],
+            UserRole::Empleado => ['servicios:leer'],
             default => [],
         };
         $token = $user->createToken('api-v1', [

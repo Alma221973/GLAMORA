@@ -8,6 +8,10 @@
                 <span class="wordmark">GLAMORA<span>SALÓN DE BELLEZA</span></span>
             </a>
             <nav aria-label="Principal">
+                <a href="{{ route('servicios.catalogo') }}">Servicios</a>
+                @can('viewAny', \App\Models\Servicio::class)
+                    <a href="{{ route('servicios.index') }}">Gestionar servicios</a>
+                @endcan
                 @can('viewAny', \App\Models\Empleado::class)
                     <a href="{{ route('empleados.index') }}">Empleados</a>
                 @endcan

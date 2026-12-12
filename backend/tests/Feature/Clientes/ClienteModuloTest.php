@@ -79,7 +79,8 @@ class ClienteModuloTest extends TestCase
 
             $capacidadesEmitidas = $usuario->tokens()->sole()->abilities;
             $this->assertSame(['profile:read', 'token:revoke', ...$capacidades], array_values(array_filter(
-                $capacidadesEmitidas, fn (string $capacidad): bool => ! str_starts_with($capacidad, 'empleados:'),
+                $capacidadesEmitidas, fn (string $capacidad): bool => in_array($capacidad, ['profile:read', 'token:revoke'], true)
+                    || str_starts_with($capacidad, 'clientes:'),
             )));
             $this->getJson(self::API, $this->bearer($token))->assertStatus($estado);
 

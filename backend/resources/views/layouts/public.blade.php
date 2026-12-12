@@ -8,6 +8,12 @@
                 <span class="wordmark">GLAMORA<span>SALÓN DE BELLEZA</span></span>
             </a>
             <nav aria-label="Principal">
+                @can('reservar-en-linea')
+                    <a href="{{ route('reservaciones.mias') }}">Mis reservaciones</a>
+                @endcan
+                @can('ver-agenda-interna')
+                    <a href="{{ route('reservaciones.index') }}">Reservaciones</a>
+                @endcan
                 <a href="{{ route('servicios.catalogo') }}">Servicios</a>
                 @can('viewAny', \App\Models\Servicio::class)
                     <a href="{{ route('servicios.index') }}">Gestionar servicios</a>
@@ -33,7 +39,12 @@
             @endauth
         </div>
     </header>
-    <main id="contenido" tabindex="-1">@yield('content')</main>
+    <main id="contenido" tabindex="-1">
+        @if (session('exito'))
+            <p class="container notice notice-success" role="status">{{ session('exito') }}</p>
+        @endif
+        @yield('content')
+    </main>
     <footer class="site-footer">
         <div class="container footer-row">
             <a class="wordmark" href="{{ url('/') }}">GLAMORA</a>

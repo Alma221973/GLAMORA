@@ -2,6 +2,7 @@
 
 namespace App\Actions;
 
+use App\Models\DetalleReservacion;
 use App\Models\Servicio;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\UploadedFile;
@@ -19,6 +20,9 @@ class GestionarServicio
             return $servicio->getConnection()->transaction(function () use ($servicio, $datos): Servicio {
                 if ($servicio->exists) {
                     $servicio = $servicio->newQuery()->lockForUpdate()->findOrFail($servicio->id);
+                    if (($datos['estado'] ?? null) === 'inactivo' && $servicio->estado !== 'inactivo') {
+                        DetalleReservacion::exigirAgendaLibre($servicio->detallesReservacion());
+                    }
                 }
 
                 $imagen = $datos['imagen'] ?? null;
@@ -54,6 +58,7 @@ class GestionarServicio
     {
         $servicio->getConnection()->transaction(function () use ($servicio): void {
             $activo = $servicio->newQuery()->lockForUpdate()->findOrFail($servicio->id);
+            DetalleReservacion::exigirAgendaLibre($activo->detallesReservacion());
 
             if ($activo->delete() !== true) {
                 throw new ConflictHttpException('No se pudo eliminar el servicio.');

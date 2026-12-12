@@ -9,6 +9,11 @@
                 <p>Encuentra el cuidado que buscas y consulta su precio y duración.</p>
                 <span class="clientes-conteo">{{ $servicios->total() }} {{ $servicios->total() === 1 ? 'servicio' : 'servicios' }}</span>
             </div>
+            @can('reservar-en-linea')
+                @if (config('reservaciones.horario_salon'))
+                    <a class="button button-primary" href="{{ route('reservaciones.online') }}">Reservar cita</a>
+                @endif
+            @endcan
         </header>
         @include('servicios.filtros')
         @component('servicios.resultados', compact('servicios', 'papelera'))

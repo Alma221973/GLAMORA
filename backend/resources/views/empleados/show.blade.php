@@ -24,6 +24,7 @@
         @if ($administrador)
             <div class="clientes-acciones">
                 <a class="button button-primary" href="{{ route('empleados.edit', $empleado) }}">Editar empleado</a>
+                <a class="button button-outline" href="{{ route('empleados.agenda.show', $empleado) }}">Gestionar agenda</a>
             </div>
             <details class="clientes-eliminar">
                 <summary>Enviar a la papelera</summary>

@@ -3,6 +3,8 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Servicio extends ModelBase
 {
@@ -27,5 +29,16 @@ class Servicio extends ModelBase
             'precio' => 'decimal:2',
             'duracion_minutos' => 'integer',
         ];
+    }
+
+    public function empleados(): BelongsToMany
+    {
+        return $this->belongsToMany(Empleado::class, 'empleado_servicio', 'servicio_id', 'empleado_id')
+            ->using(EmpleadoServicio::class)->withTimestamps();
+    }
+
+    public function detallesReservacion(): HasMany
+    {
+        return $this->hasMany(DetalleReservacion::class, 'servicio_id');
     }
 }

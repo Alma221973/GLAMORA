@@ -1,6 +1,8 @@
 <?php
 
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
+use App\Http\Controllers\AgendaEmpleadoController;
+use App\Http\Controllers\ReservacionController;
 use App\Http\Controllers\Web\ClienteController;
 use App\Http\Controllers\Web\EmpleadoController;
 use App\Http\Controllers\Web\ServicioController;
@@ -19,9 +21,42 @@ Route::middleware('guest')->group(function () {
 });
 
 Route::middleware('auth')->group(function () {
+    Route::middleware('can:reservar-en-linea')->group(function () {
+        Route::get('/reservar', [ReservacionController::class, 'create'])->name('reservaciones.online');
+        Route::get('/reservar/disponibilidad', [ReservacionController::class, 'disponibles'])->name('reservaciones.online.disponibles');
+        Route::post('/reservar', [ReservacionController::class, 'store'])->name('reservaciones.online.store');
+        Route::get('/mis-reservaciones', [ReservacionController::class, 'index'])->name('reservaciones.mias');
+        Route::get('/mis-reservaciones/{reservacion}', [ReservacionController::class, 'show'])->name('reservaciones.mias.show');
+        Route::get('/mis-reservaciones/{reservacion}/editar', [ReservacionController::class, 'edit'])->name('reservaciones.mias.edit');
+        Route::put('/mis-reservaciones/{reservacion}', [ReservacionController::class, 'update'])->name('reservaciones.mias.update');
+        Route::post('/mis-reservaciones/{id}/cancelar', [ReservacionController::class, 'accion'])->whereNumber('id')->defaults('accion', 'cancelar')->name('reservaciones.mias.cancelar');
+    });
     Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])->name('logout');
     Route::view('/admin', 'admin.dashboard')->middleware('can:access-admin')->name('admin.dashboard');
     Route::prefix('admin')->group(function () {
+        Route::patch('clientes/{cliente}/vincular-reservaciones', [ReservacionController::class, 'vincularCliente'])
+            ->whereNumber('cliente')->name('reservaciones.vincular-cliente');
+        Route::middleware('can:ver-agenda-interna')->group(function () {
+            Route::get('reservaciones/calendario', [ReservacionController::class, 'calendario'])->name('reservaciones.calendario');
+            Route::get('reservaciones/disponibilidad', [ReservacionController::class, 'disponibles'])->name('reservaciones.disponibles');
+            Route::get('reservaciones/papelera', [ReservacionController::class, 'papelera'])->name('reservaciones.papelera');
+            foreach (['confirmar', 'cancelar', 'completar', 'no-asistio', 'restaurar'] as $accion) {
+                Route::post("reservaciones/{id}/{$accion}", [ReservacionController::class, 'accion'])
+                    ->whereNumber('id')->defaults('accion', $accion)->name("reservaciones.{$accion}");
+            }
+            Route::resource('reservaciones', ReservacionController::class)->parameters(['reservaciones' => 'reservacion']);
+        });
+
+        Route::prefix('empleados/{empleado}/agenda')->name('empleados.agenda.')->group(function () {
+            Route::get('/', [AgendaEmpleadoController::class, 'show'])->name('show');
+            Route::put('/servicios', [AgendaEmpleadoController::class, 'servicios'])->name('servicios');
+            Route::post('/horarios', [AgendaEmpleadoController::class, 'horario'])->name('horario');
+            Route::post('/ausencias', [AgendaEmpleadoController::class, 'ausencia'])->name('ausencia');
+            Route::put('/horarios/{id}', [AgendaEmpleadoController::class, 'horario'])->whereNumber('id')->name('horario.actualizar');
+            Route::put('/ausencias/{id}', [AgendaEmpleadoController::class, 'ausencia'])->whereNumber('id')->name('ausencia.actualizar');
+            Route::delete('/{tipo}/{id}', [AgendaEmpleadoController::class, 'eliminar'])
+                ->whereIn('tipo', ['horarios', 'ausencias'])->whereNumber('id')->name('eliminar');
+        });
         Route::get('clientes/papelera', [ClienteController::class, 'papelera'])->name('clientes.papelera');
         Route::post('clientes/{cliente}/restaurar', [ClienteController::class, 'restaurar'])
             ->whereNumber('cliente')->name('clientes.restaurar');

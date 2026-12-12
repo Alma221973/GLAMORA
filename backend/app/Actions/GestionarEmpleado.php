@@ -3,6 +3,7 @@
 namespace App\Actions;
 
 use App\Enums\UserRole;
+use App\Models\DetalleReservacion;
 use App\Models\Empleado;
 use App\Models\User;
 use Illuminate\Database\UniqueConstraintViolationException;
@@ -18,6 +19,9 @@ class GestionarEmpleado
             return $empleado->getConnection()->transaction(function () use ($empleado, $datos): Empleado {
                 if ($empleado->exists) {
                     $empleado = $empleado->newQuery()->lockForUpdate()->findOrFail($empleado->id);
+                    if (($datos['estado'] ?? null) === 'inactivo' && $empleado->estado !== 'inactivo') {
+                        DetalleReservacion::exigirAgendaLibre($empleado->detallesReservacion());
+                    }
                 }
 
                 if (array_key_exists('user_id', $datos)) {
@@ -48,6 +52,7 @@ class GestionarEmpleado
     {
         $empleado->getConnection()->transaction(function () use ($empleado): void {
             $activo = $empleado->newQuery()->lockForUpdate()->findOrFail($empleado->id);
+            DetalleReservacion::exigirAgendaLibre($activo->detallesReservacion());
 
             if ($activo->delete() !== true) {
                 throw new ConflictHttpException('No se pudo eliminar al empleado.');

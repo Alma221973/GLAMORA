@@ -28,6 +28,20 @@
                 <a class="button button-outline" href="{{ route('clientes.create') }}">Nuevo cliente</a>
             @endcan
         </div>
+        @can('operar', \App\Models\Reservacion::class)
+            @if (! $cliente->user_id)
+                <details class="clientes-eliminar">
+                    <summary>Vincular cuenta para reservas en línea</summary>
+                    @include('reservaciones.mensajes')
+                    <form class="reserva-formulario" method="POST" action="{{ route('reservaciones.vincular-cliente', $cliente) }}">
+                        @csrf @method('PATCH')
+                        <label class="field">Correo de la cuenta <input class="control" name="correo" type="email" maxlength="254" required value="{{ old('correo', $cliente->correo_contacto) }}"></label>
+                        <label><input type="checkbox" name="titularidad_confirmada" value="1" required> Verifiqué la titularidad de la ficha y de la cuenta.</label>
+                        <button class="button button-outline">Vincular cuenta</button>
+                    </form>
+                </details>
+            @endif
+        @endcan
         @can('delete', $cliente)
             <details class="clientes-eliminar">
                 <summary>Eliminar cliente</summary>

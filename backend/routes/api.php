@@ -4,6 +4,8 @@ use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\ClienteController;
 use App\Http\Controllers\Api\V1\EmpleadoController;
 use App\Http\Controllers\Api\V1\ServicioController;
+use App\Http\Controllers\AgendaEmpleadoController;
+use App\Http\Controllers\ReservacionController;
 use Illuminate\Support\Facades\Route;
 use Laravel\Sanctum\Http\Middleware\CheckAbilities;
 
@@ -11,6 +13,43 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
     Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:api-login')->name('login');
 
     Route::middleware(['auth:sanctum', 'throttle:api-authenticated'])->group(function () {
+        Route::patch('/clientes/{cliente}/vincular-reservaciones', [ReservacionController::class, 'vincularCliente'])
+            ->whereNumber('cliente')->middleware(CheckAbilities::class.':reservaciones:escribir')
+            ->name('reservaciones.vincular-cliente');
+        Route::prefix('reservaciones')->name('reservaciones.')->where(['reservacion' => '[0-9]+'])->group(function () {
+            Route::middleware(CheckAbilities::class.':reservaciones:administrar')->group(function () {
+                Route::get('/papelera', [ReservacionController::class, 'papelera'])->name('papelera');
+                Route::post('/{id}/restaurar', [ReservacionController::class, 'accion'])->whereNumber('id')->defaults('accion', 'restaurar')->name('restaurar');
+                Route::delete('/{reservacion}', [ReservacionController::class, 'destroy'])->name('destroy');
+            });
+            Route::middleware(CheckAbilities::class.':reservaciones:leer')->group(function () {
+                Route::get('/', [ReservacionController::class, 'index'])->name('index');
+                Route::get('/calendario', [ReservacionController::class, 'calendario'])->name('calendario');
+                Route::get('/{reservacion}', [ReservacionController::class, 'show'])->name('show');
+            });
+            Route::middleware(CheckAbilities::class.':reservaciones:escribir')->group(function () {
+                Route::get('/opciones', [ReservacionController::class, 'opciones'])->name('opciones');
+                Route::get('/disponibilidad', [ReservacionController::class, 'disponibles'])->name('disponibles');
+                Route::post('/', [ReservacionController::class, 'store'])->name('store');
+                Route::put('/{reservacion}', [ReservacionController::class, 'update'])->name('update');
+                Route::post('/{reservacion}/reprogramar', [ReservacionController::class, 'update'])->name('reprogramar');
+                foreach (['confirmar', 'cancelar', 'completar', 'no-asistio'] as $accion) {
+                    Route::post("/{id}/{$accion}", [ReservacionController::class, 'accion'])
+                        ->whereNumber('id')->defaults('accion', $accion)->name($accion);
+                }
+            });
+        });
+        Route::prefix('empleados/{empleado}/agenda')->name('empleados.agenda.')
+            ->middleware(CheckAbilities::class.':reservaciones:administrar')->group(function () {
+                Route::get('/', [AgendaEmpleadoController::class, 'show'])->name('show');
+                Route::put('/servicios', [AgendaEmpleadoController::class, 'servicios'])->name('servicios');
+                Route::post('/horarios', [AgendaEmpleadoController::class, 'horario'])->name('horario');
+                Route::post('/ausencias', [AgendaEmpleadoController::class, 'ausencia'])->name('ausencia');
+                Route::put('/horarios/{id}', [AgendaEmpleadoController::class, 'horario'])->whereNumber('id')->name('horario.actualizar');
+                Route::put('/ausencias/{id}', [AgendaEmpleadoController::class, 'ausencia'])->whereNumber('id')->name('ausencia.actualizar');
+                Route::delete('/{tipo}/{id}', [AgendaEmpleadoController::class, 'eliminar'])
+                    ->whereIn('tipo', ['horarios', 'ausencias'])->whereNumber('id')->name('eliminar');
+            });
         Route::get('/me', [AuthController::class, 'me'])
             ->middleware(CheckAbilities::class.':profile:read')->name('me');
         Route::post('/logout', [AuthController::class, 'logout'])

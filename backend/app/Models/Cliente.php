@@ -5,6 +5,7 @@ namespace App\Models;
 use Database\Factories\ClienteFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Cliente extends ModelBase
 {
@@ -28,5 +29,10 @@ class Cliente extends ModelBase
     public function usuario(): BelongsTo
     {
         return $this->belongsTo(User::class, 'user_id');
+    }
+
+    public function reservaciones(): HasMany
+    {
+        return $this->hasMany(Reservacion::class, 'cliente_id');
     }
 }

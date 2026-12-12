@@ -11,6 +11,9 @@
             </a>
             @if (auth()->check())
                 <nav aria-label="Gestión">
+                    @can('ver-agenda-interna')
+                        <a href="{{ route('reservaciones.index') }}">Reservaciones</a>
+                    @endcan
                     @can('viewAny', \App\Models\Cliente::class)
                         <a href="{{ route('clientes.index') }}">Clientes</a>
                     @endcan

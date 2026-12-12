@@ -41,10 +41,11 @@ class AuthController extends Controller
                 'clientes:leer', 'clientes:escribir', 'clientes:administrar',
                 'empleados:leer', 'empleados:escribir', 'empleados:administrar',
                 'servicios:leer', 'servicios:escribir', 'servicios:administrar',
+                'reservaciones:leer', 'reservaciones:escribir', 'reservaciones:administrar',
             ],
-            UserRole::RecepcionistaCajero => ['clientes:leer', 'clientes:escribir', 'empleados:leer', 'servicios:leer'],
-            UserRole::Empleado => ['servicios:leer'],
-            default => [],
+            UserRole::RecepcionistaCajero => ['clientes:leer', 'clientes:escribir', 'empleados:leer', 'servicios:leer', 'reservaciones:leer', 'reservaciones:escribir'],
+            UserRole::Empleado => ['servicios:leer', 'reservaciones:leer'],
+            UserRole::Cliente => ['reservaciones:leer', 'reservaciones:escribir'],
         };
         $token = $user->createToken('api-v1', [
             'profile:read', 'token:revoke', ...$capacidadesModulos,

@@ -12,8 +12,10 @@ Route::middleware('auth')->group(function () {
     Route::post('/carrito', [Comercio::class, 'actualizarCarrito'])->name('comercio.carrito.actualizar');
     Route::get('/mis-pedidos', [Comercio::class, 'pedidos'])->middleware('can:reservar-en-linea')->name('comercio.mis-pedidos');
     Route::post('/mis-pedidos', [Comercio::class, 'crearPedido'])->name('comercio.mis-pedidos.store');
+    Route::get('/mis-pedidos/{pedido}/factura', [Comercio::class, 'factura'])->whereNumber('pedido')->middleware('can:reservar-en-linea')->name('comercio.factura');
     Route::get('/mis-pedidos/{pedido}', [Comercio::class, 'pedido'])->whereNumber('pedido')->middleware('can:reservar-en-linea')->name('comercio.mis-pedidos.show');
     Route::post('/mis-pedidos/{pedido}/cancelar', [Comercio::class, 'cambiarPedido'])->middleware('can:reservar-en-linea')->defaults('accion', 'cancelar')->name('comercio.mis-pedidos.cancelar');
+    Route::get('/mis-reservaciones/factura/{venta}', [Comercio::class, 'facturaCita'])->whereNumber('venta')->middleware('can:reservar-en-linea')->name('comercio.factura-cita');
     Route::get('/comprobantes/{venta}', [Comercio::class, 'comprobante'])->name('comercio.comprobante');
 
     Route::prefix('admin')->group(function () {
@@ -34,6 +36,7 @@ Route::middleware('auth')->group(function () {
         Route::post('/ventas/{venta}/anular', [Comercio::class, 'anular'])->name('comercio.ventas.anular');
         Route::get('/pedidos', [Comercio::class, 'pedidos'])->middleware('can:operar,App\Models\Venta')->name('comercio.pedidos');
         Route::get('/pedidos/{pedido}', [Comercio::class, 'pedido'])->middleware('can:operar,App\Models\Venta')->name('comercio.pedidos.show');
+        Route::delete('/pedidos/{pedido}', [Comercio::class, 'eliminarPedido'])->name('comercio.pedidos.delete');
         Route::post('/pedidos/{pedido}/cobrar', [Comercio::class, 'cobrarPedido'])->name('comercio.pedidos.cobrar');
         foreach (['preparar', 'cancelar'] as $accion) {
             Route::post('/pedidos/{pedido}/'.$accion, [Comercio::class, 'cambiarPedido'])->middleware('can:operar,App\Models\Venta')

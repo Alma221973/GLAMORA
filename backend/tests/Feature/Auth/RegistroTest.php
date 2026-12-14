@@ -45,15 +45,27 @@ class RegistroTest extends TestCase
     public function test_login_anterior_y_claves_sin_requisitos_de_composicion(): void
     {
         $anterior = User::factory()->create(['password' => 'abc', 'role' => UserRole::Cliente]);
-        $this->post('/login', ['email' => $anterior->email, 'password' => 'abc'])->assertRedirect('/');
+        $this->post('/login', ['email' => $anterior->email, 'password' => 'abc'])->assertRedirect('/mi-cuenta');
         $this->assertAuthenticatedAs($anterior);
         $this->post('/logout');
         foreach (['abcde', '12345', str_repeat('é', 36)] as $i => $clave) {
             $this->post('/registro', ['email' => "prueba$i@example.test", 'password' => $clave,
-                'password_confirmation' => $clave] + $this->datos)->assertRedirect('/');
+                'password_confirmation' => $clave] + $this->datos)->assertRedirect('/mi-cuenta');
             $this->assertTrue(Hash::check($clave, Auth::user()->password));
             $this->post('/logout');
         }
+    }
+
+    public function test_registro_valida_y_guarda_el_cumpleanos_en_la_ficha(): void
+    {
+        $this->get('/registro')->assertSee('Fecha de nacimiento (opcional)');
+        foreach (['2001-02-29', today()->addDay()->toDateString()] as $fecha) {
+            $this->post('/registro', $this->datos + ['fecha_nacimiento' => $fecha])
+                ->assertSessionHasErrors('fecha_nacimiento');
+        }
+        $this->post('/registro', $this->datos + ['fecha_nacimiento' => '2000-02-29'])
+            ->assertRedirect('/mi-cuenta');
+        $this->assertSame('2000-02-29', Cliente::sole()->fecha_nacimiento->toDateString());
     }
 
     public function test_alta_compra_y_reingreso_desde_cotizador(): void
@@ -65,9 +77,10 @@ class RegistroTest extends TestCase
         $this->post('/registro', $this->datos + [
             'role' => 'administrador', 'rol_id' => DB::table('roles')->where('nombre', 'administrador')->value('id'),
             'user_id' => 1, 'activo' => false,
-        ])->assertRedirect('/');
+        ])->assertRedirect('/mi-cuenta');
         $cuenta = User::whereEmail($this->datos['email'])->sole();
         $this->assertAuthenticatedAs($cuenta);
+        $this->get('/mi-cuenta')->assertOk()->assertSee('Mi cuenta')->assertDontSee('>Inicio<', false);
         $this->assertSame(UserRole::Cliente, $cuenta->role);
         $this->assertSame('cliente', DB::table('roles')->where('id', $cuenta->rol_id)->value('nombre'));
         $this->assertTrue((bool) $cuenta->activo);

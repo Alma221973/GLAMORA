@@ -11,6 +11,29 @@ use LogicException;
 
 abstract class ModelBase extends Model
 {
+    private static function prefijo(): string
+    {
+        return match (static::class) {
+            Cliente::class => 'CLI', Empleado::class => 'EMP', Servicio::class => 'SER',
+            Reservacion::class => 'RES', Producto::class => 'PRO', Pedido::class => 'PED',
+            Venta::class => 'VTA', default => strtoupper(substr(class_basename(static::class), 0, 3)),
+        };
+    }
+
+    public function referencia(): string
+    {
+        return sprintf('%s-%04d', static::prefijo(), $this->getKey());
+    }
+
+    public static function idDeReferencia(string $texto): ?int
+    {
+        if (preg_match('/^'.static::prefijo().'-(\d{1,18})$/iD', trim($texto), $partes)) {
+            return (int) $partes[1] ?: null;
+        }
+
+        return null;
+    }
+
     use SoftDeletes {
         restore as private restoreSoftDeletedModel;
     }

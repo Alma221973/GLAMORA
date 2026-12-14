@@ -21,6 +21,25 @@ class Nomina extends ModelBase
 
     public const ESTADOS = ['borrador', 'aprobada', 'pagada', 'anulada', 'sin_saldo'];
 
+    public function explicacionSinSaldo(): string
+    {
+        if ($this->deducciones === '0.00') {
+            return 'El salario base y la comisión de este período suman L 0.00. No quedó un pago pendiente.';
+        }
+
+        return 'Las deducciones de L '.$this->deducciones.' cubrieron todo el importe de la liquidación.'
+            .($this->motivo_deduccion ? ' Motivo registrado: '.$this->motivo_deduccion.'.' : '')
+            .' No quedó un pago pendiente.';
+    }
+
+    public const ETIQUETAS = [
+        'borrador' => 'En revisión',
+        'aprobada' => 'Por pagar',
+        'pagada' => 'Pagada',
+        'anulada' => 'Anulada',
+        'sin_saldo' => 'Sin saldo',
+    ];
+
     public function save(array $options = [])
     {
         return $this->getConnection()->transaction(function () use ($options) {

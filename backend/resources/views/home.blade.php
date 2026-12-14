@@ -7,20 +7,17 @@
             <h1 id="hero-title">Realza<br><em>tu belleza.</em></h1>
             <p class="hero-summary">Cuidado capilar, uñas y faciales. Explora los servicios, consulta precios y elige cómo quieres cuidarte.</p>
             <div class="hero-acciones">
-                <a class="button button-primary" href="{{ route('cotizador') }}">Armar mi cotización <span aria-hidden="true">→</span></a>
                 <a class="button button-outline" href="#experiencia">Conoce GLAMORA</a>
             </div>
         </div>
         <figure class="reception">
             <img src="{{ asset('recepcion.jpg') }}" width="1536" height="1024" alt="Recepción conceptual de GLAMORA con madera cálida, mármol y flores." fetchpriority="high">
-            <figcaption>Ilustración conceptual de la recepción</figcaption>
         </figure>
     </section>
 
     <section class="experience" id="experiencia" aria-labelledby="experience-title">
         <div class="container">
-            <div class="section-heading"><h2 id="experience-title">Elige tu próximo cuidado</h2>
-                <a class="link-accion" href="{{ route('servicios.catalogo') }}">Ver todos los servicios <span aria-hidden="true">→</span></a></div>
+            <div class="section-heading"><h2 id="experience-title">Elige tu próximo cuidado</h2></div>
             <div class="experience-grid">
                 @foreach ([
                     ['Cabello', 'Cortes, color y tratamientos capilares.', 'balayage-premium.jpg'],

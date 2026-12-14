@@ -1,19 +1,28 @@
 @extends('acceso.base')
-@section('titulo', $rol->es_sistema ? 'Permisos del sistema' : ($rol->exists ? 'Editar rol' : 'Crear rol'))
+@section('titulo', ($consulta ?? false) ? 'Ficha del rol' : ($rol->exists ? 'Editar rol' : 'Crear rol'))
 @section('panel')
-@php($efectivos = $rol->exists ? $rol->permisos() : [])
-@if($rol->es_sistema)
+
+@if($consulta ?? false)
     <article class="card">
         <h2>{{ $rol->nombre }}</h2>
-        <p>{{ match($rol->nombre) {
+        <p>{{ $rol->es_sistema ? 'Rol del sistema' : 'Rol personalizado' }} · {{ $rol->activo ? 'Activo' : 'Inactivo' }} · {{ $rol->usuarios_count }} {{ $rol->usuarios_count === 1 ? 'cuenta' : 'cuentas' }}</p>
+        @if($rol->es_sistema)
+            <p>{{ match($rol->nombre) {
             'administrador' => 'Gestión completa, incluidas nóminas y seguridad.',
             'cliente' => 'Solo sus citas, pedidos, beneficios y reseñas de servicios recibidos.',
             'empleado' => 'Agenda asignada y catálogo activo.',
             default => 'Atención al cliente, agenda y caja con acceso a sus propias ventas.',
         } }}</p>
+        @elseif($rol->descripcion)
+            <p>{{ $rol->descripcion }}</p>
+        @endif
+        <div class="clientes-acciones">
+            <a class="clientes-volver" href="{{ route('acceso.roles') }}">← Roles y permisos</a>
+        </div>
+        <p class="field-help">Este perfil tiene permisos fijos. Si una cuenta del personal necesita otros accesos, crea un rol personalizado y asígnaselo desde Usuarios.</p>
     </article>
 @else
-<form method="POST" class="acceso-form" action="{{ $rol->exists ? route('acceso.roles.actualizar', $rol) : route('acceso.roles.guardar') }}">
+<form id="guardar-rol" method="POST" class="acceso-form" action="{{ $rol->exists ? route('acceso.roles.actualizar', $rol) : route('acceso.roles.guardar') }}">
     @csrf
     @if($rol->exists) @method('PUT') @endif
     <div class="card acceso-grid">
@@ -33,28 +42,50 @@
             </fieldset>
         @endforeach
     </div>
-    <div class="clientes-acciones">
-        <button class="button button-primary">Guardar rol</button>
-        <a class="button button-outline" href="{{ route('acceso.roles') }}">Cancelar</a>
-    </div>
 </form>
+<div class="clientes-acciones">
+    <button class="button button-primary" type="submit" form="guardar-rol">{{ $rol->exists ? 'Guardar cambios' : 'Guardar rol' }}</button>
+    @if($rol->exists && $rol->usuarios_count === 0)
+        <form method="POST" action="{{ route('acceso.roles.eliminar', $rol) }}" onsubmit="return confirm('¿Eliminar este rol del listado?')">
+            @csrf @method('DELETE')
+            <button type="submit" class="button button-outline">Eliminar rol</button>
+        </form>
+    @endif
+    <a class="button button-outline" href="{{ route('acceso.roles') }}">Volver a roles</a>
+</div>
+@if($rol->exists && $rol->usuarios_count)
+    <p class="field-help">Para eliminar este rol, reasigna primero sus cuentas desde Usuarios.</p>
 @endif
-@if($rol->exists)
+@endif
+@if($consulta ?? false)
     <section class="card">
         <h2>Permisos guardados</h2>
         @if(!$rol->activo)<p>Este rol está inactivo. Sus cuentas tienen el acceso bloqueado.</p>@endif
-        <div class="acceso-tabs">
-            @forelse($efectivos as $permiso)<span class="acceso-estado">{{ $permiso }}</span>@empty Sin permisos asignados. @endforelse
-        </div>
+        @if($rol->es_sistema)
+            <p>El alcance de estos permisos depende del rol descrito arriba.</p>
+        @endif
+        @php
+            $etiquetas = [
+                'empleados:escribir' => 'Crear y editar fichas de empleados',
+                'servicios:escribir' => 'Crear y editar servicios',
+                'comercio:catalogo' => 'Consultar catálogo de productos',
+                'comercio:leer' => 'Consultar pedidos y ventas según el rol',
+                'comercio:pedir' => 'Realizar pedidos propios',
+                'nominas:administrar' => 'Administrar nóminas y salarios',
+                'fidelidad:propia' => 'Consultar beneficios propios y valorar servicios recibidos',
+            ] + array_merge(...array_values(config('permisos.grupos')));
+            if ($rol->es_sistema && in_array($rol->nombre, ['cliente', 'empleado'], true)) {
+                $etiquetas['reservaciones:leer'] = $rol->nombre === 'cliente' ? 'Consultar citas propias' : 'Consultar agenda asignada';
+                $etiquetas['reservaciones:escribir'] = 'Gestionar citas propias';
+            }
+        @endphp
+        <ul class="acceso-permisos">
+            @forelse($rol->permisos() as $permiso)
+                <li>{{ $etiquetas[$permiso] ?? $permiso }}</li>
+            @empty
+                <li>Sin permisos asignados.</li>
+            @endforelse
+        </ul>
     </section>
-    @unless($rol->es_sistema)
-        <details><summary>Archivar rol</summary>
-            <form method="POST" action="{{ route('acceso.roles.eliminar', $rol) }}">
-                @csrf @method('DELETE')
-                <p>Solo se pueden archivar roles sin cuentas asociadas.</p>
-                <button class="button button-outline">Confirmar archivo de {{ $rol->nombre }}</button>
-            </form>
-        </details>
-    @endunless
 @endif
 @endsection

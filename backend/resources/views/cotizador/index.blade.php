@@ -15,15 +15,32 @@
         <section class="card empty-panel"><h2>No hay servicios disponibles</h2><p>Vuelve a consultar el catálogo más adelante.</p></section>
     @else
         @php($seleccion = array_column($cotizacion['servicios'], 'id'))
-        <form class="cotizador-grid" method="GET" action="{{ route('cotizador') }}" data-cotizador>
+        <form class="cotizador-grid" method="GET" action="{{ route('cotizador') }}" data-cotizador data-csrf="{{ csrf_token() }}">
             <a class="cotizador-acceso-resumen" href="#tu-cotizacion">
                 <span>Ver mi cotización</span>
                 <strong data-cotizacion-total-movil>L {{ $cotizacion['total'] }}</strong>
             </a>
             <section aria-labelledby="servicios-cotizacion">
                 <div class="section-heading"><h2 id="servicios-cotizacion">Elige tus servicios</h2><span data-cotizacion-conteo>{{ count($seleccion) }} de 10 seleccionados</span></div>
+                @php($grupos = $servicios->groupBy('categoria'))
+                <nav class="cotizar-categorias" aria-label="Categorías de servicios">
+                    @foreach ($grupos as $categoria => $grupo)
+                        <button type="button" aria-pressed="false" data-grupo="grupo-{{ $loop->index }}">
+                            <span class="categoria-mini">
+                                @php($foto = $grupo->firstWhere('imagen_ruta', '!=', null))
+                                @if($foto)<img src="{{ route('servicios.imagen', $foto) }}" alt="" width="46" height="46">@else<x-brand-leaves />@endif
+                            </span>
+                            <span>{{ $categoria }}<small>{{ $grupo->count() }} {{ $grupo->count() === 1 ? 'servicio' : 'servicios' }}</small></span>
+                        </button>
+                    @endforeach
+                    <button type="button" aria-pressed="true" data-grupo="">Todos <small>{{ $servicios->count() }} servicios</small></button>
+                </nav>
+                <div class="cotizar-grupos">
+                @foreach ($grupos as $categoria => $grupo)
+                <section class="{{ $grupo->count() > 1 ? 'grupo-amplio' : '' }}">
+                <h3 class="cotizar-titulo" id="grupo-{{ $loop->index }}">{{ $categoria }}</h3>
                 <div class="cotizador-opciones">
-                    @foreach ($servicios as $servicio)
+                    @foreach ($grupo as $servicio)
                         <article class="card cotizador-opcion">
                             @include('servicios.imagen')
                             <span class="cotizador-detalle">
@@ -34,11 +51,14 @@
                                     <input type="checkbox" name="servicios[]" value="{{ $servicio->id }}" data-nombre="{{ $servicio->nombre }}"
                                         data-centavos="{{ \App\Actions\GestionarComercio::centavos($servicio->precio) }}"
                                         data-minutos="{{ $servicio->duracion_minutos }}" @checked(in_array($servicio->id, $seleccion, true))>
-                                    Incluir <span class="sr-only">{{ $servicio->nombre }}</span>
+                                    <span data-accion>Agregar</span> <span class="sr-only">{{ $servicio->nombre }}</span>
                                 </label>
                             </span>
                         </article>
                     @endforeach
+                </div>
+                </section>
+                @endforeach
                 </div>
             </section>
             <aside id="tu-cotizacion" class="card cotizador-resumen" aria-labelledby="resumen-cotizacion" tabindex="-1">

@@ -9,12 +9,26 @@ if (pos) {
     };
 
     function actualizar() {
-        let total = 0;
+        const opcion = cita.selectedOptions[0];
+        let total = Number(opcion.dataset.importe || 0);
+        const ids = (opcion.dataset.servicios || '').split(',');
+        const repetido = [...lineas.children].some(f => f.dataset.tipo === 'servicio' && ids.includes(f.dataset.id));
+        const nota = pos.querySelector('[data-nota]');
+        nota.textContent = repetido ? 'Quita el servicio repetido. Ya está incluido en la cita.' : 'Cita incluida · ' + opcion.text;
+        const vacio = !lineas.children.length && !cita.value;
+        pos.querySelector('[data-sin-lineas]').hidden = !vacio;
+        pos.querySelector('[data-revisar]').disabled = vacio || repetido;
+        for (const b of pos.querySelectorAll('[data-agregar][data-tipo="servicio"]')) {
+            b.disabled = ids.includes(b.dataset.id);
+            b.textContent = b.disabled ? 'Incluido en la cita' : 'Agregar';
+        }
         [...lineas.children].forEach((linea, i) => {
             for (const control of linea.querySelectorAll('[data-campo]')) {
                 control.name = 'items[' + i + '][' + control.dataset.campo + ']';
             }
-            total += centavos(linea.dataset.precio) * Number(linea.querySelector('[data-campo="cantidad"]').value);
+            const importe = centavos(linea.dataset.precio) * Number(linea.querySelector('[data-campo="cantidad"]').value);
+            total += importe;
+            linea.querySelector('[data-subtotal]').textContent = 'L ' + formato.format(importe / 100);
         });
         pos.querySelector('[data-total]').textContent = 'L ' + formato.format(total / 100);
         pos.querySelector('[data-nota]').hidden = !cita.value;
@@ -38,11 +52,13 @@ if (pos) {
                 lineas.append(linea);
             }
             actualizar();
+            const lista = lineas.parentElement;
+            lista.scrollTop += linea.getBoundingClientRect().bottom - lista.getBoundingClientRect().bottom;
         }
         const quitar = evento.target.closest('[data-quitar]');
         if (quitar) {
             quitar.closest('[data-linea]').remove();
-            pos.querySelector('[data-buscar]').focus();
+            pos.querySelector('[data-persona]').focus({preventScroll:true});
             actualizar();
         }
     });
@@ -57,5 +73,55 @@ if (pos) {
         }
         pos.querySelector('[data-sin-resultados]').hidden = visibles !== 0;
     });
-    actualizar();
+    const cliente = pos.elements.namedItem('cliente_id');
+    const dialogo = pos.querySelector('dialog');
+    const persona = pos.querySelector('[data-persona]');
+    const buscador = dialogo.querySelector('input');
+    const opciones = dialogo.querySelector('[data-personas]');
+
+    function mostrarCliente() {
+        persona.textContent = cliente.selectedOptions[0].text;
+        const citas = [...cita.options].slice(1);
+        for (const opcion of citas) {
+            opcion.hidden = opcion.disabled = opcion.dataset.cliente !== cliente.value;
+        }
+        if (cita.selectedOptions[0]?.disabled) cita.value = '';
+        pos.querySelector('[data-contenedor-cita]').hidden = !citas.some(o => !o.disabled);
+        actualizar();
+    }
+
+    function buscarCliente() {
+        opciones.replaceChildren();
+        const texto = limpiar(buscador.value);
+        for (const opcion of cliente.options) {
+            if (!selectorCliente.coincide(opcion, texto)) continue;
+            const boton = document.createElement('button');
+            boton.type = 'button';
+            selectorCliente.presentar(boton, opcion);
+            boton.setAttribute('aria-pressed', String(opcion.selected));
+            boton.onclick = () => {
+                if (!opcion.selected) cita.value = '';
+                cliente.value = opcion.value;
+                mostrarCliente();
+                dialogo.close();
+            };
+            opciones.append(boton);
+        }
+        dialogo.querySelector('[data-vacio]').hidden = !!opciones.childElementCount;
+    }
+
+    persona.onclick = () => {
+        buscador.value = '';
+        buscarCliente();
+        dialogo.showModal();
+    };
+    dialogo.querySelector('[data-cerrar]').onclick = () => dialogo.close();
+    buscador.oninput = buscarCliente;
+    buscador.onkeydown = evento => {
+        if (evento.key === 'Enter') {
+            evento.preventDefault();
+            opciones.firstElementChild?.click();
+        }
+    };
+    mostrarCliente();
 }

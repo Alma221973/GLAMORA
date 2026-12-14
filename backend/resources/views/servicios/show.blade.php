@@ -7,7 +7,7 @@
         <header class="clientes-ficha-cabecera">
             <a class="clientes-volver" href="{{ route('servicios.index') }}">← Servicios</a>
             <p class="clientes-ceja">{{ $servicio->categoria }}</p>
-            <h1 id="servicio-titulo">{{ $servicio->nombre }}</h1>
+            <h1 id="servicio-titulo">{{ $servicio->nombre }} <small class="referencia">{{ $servicio->referencia() }}</small></h1>
         </header>
         <dl class="clientes-datos">
             <div><dt>Precio</dt><dd>L {{ number_format((float) $servicio->precio, 2) }}</dd></div>
@@ -23,16 +23,11 @@
             @endif
             <div class="clientes-acciones servicio-acciones-ficha">
                 <a class="button button-primary" href="{{ route('servicios.edit', $servicio) }}">Editar servicio</a>
-            </div>
-            <details class="clientes-eliminar">
-                <summary>Enviar a la papelera</summary>
-                <p>El servicio dejará de aparecer en el catálogo. Puedes restaurarlo después.</p>
-                <form method="post" action="{{ route('servicios.destroy', $servicio) }}">
-                    @csrf
-                    @method('DELETE')
-                    <button class="button button-outline" type="submit">Confirmar eliminación</button>
+                <form method="POST" action="{{ route('servicios.destroy', $servicio) }}" onsubmit="return confirm('¿Eliminar esta ficha del directorio?')">
+                    @csrf @method('DELETE')
+                    <button type="submit" class="button button-outline ficha-eliminar">Eliminar servicio</button>
                 </form>
-            </details>
+            </div>
         @endif
     </section>
 @endsection

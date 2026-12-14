@@ -33,18 +33,27 @@ class NominaController extends Controller
         $datos = $request->validate([
             'q' => 'nullable|string|max:100', 'empleado_id' => 'nullable|integer|min:1',
             'periodo_nomina_id' => 'nullable|integer|min:1', 'estado' => ['nullable', Rule::in(Nomina::ESTADOS)],
-            'per_page' => 'nullable|in:10,20,50', 'page' => 'nullable|integer|min:1',
+            'vista' => 'nullable|in:historial', 'per_page' => 'nullable|in:10,20,50', 'page' => 'nullable|integer|min:1',
         ], $this->mensajes());
-        $nominas = Nomina::with('empleado', 'periodo')->when($papelera, fn ($q) => $q->onlyTrashed())
-            ->when($datos['q'] ?? null, fn ($q, $texto) => $q->whereHas('empleado', fn ($q) => $q->whereLike('nombre', '%'.$texto.'%')))
+        $texto = $datos['q'] ?? null;
+        $codigo = ! $request->is('api/*') && $texto
+            ? Empleado::idDeReferencia(trim(explode(' · ', $texto, 2)[0])) : null;
+        $consulta = Nomina::with('empleado', 'periodo')->when($papelera, fn ($q) => $q->onlyTrashed())
+            ->when($codigo, fn ($q, $id) => $q->where('empleado_id', $id))
+            ->when($texto && !$codigo, fn ($q) => $q->whereHas('empleado', fn ($q) => $q->whereLike('nombre', '%'.$texto.'%')))
             ->when($datos['empleado_id'] ?? null, fn ($q, $id) => $q->where('empleado_id', $id))
-            ->when($datos['periodo_nomina_id'] ?? null, fn ($q, $id) => $q->where('periodo_nomina_id', $id))
+            ->when($datos['periodo_nomina_id'] ?? null, fn ($q, $id) => $q->where('periodo_nomina_id', $id));
+
+        $pendientes = $request->is('api/*') || $papelera ? collect() : (clone $consulta)
+            ->whereIn('estado', ['borrador', 'aprobada'])
+            ->selectRaw('estado, COUNT(*) as cantidad')->groupBy('estado')->pluck('cantidad', 'estado');
+        $nominas = $consulta->when(($datos['vista'] ?? null) === 'historial' && ! $request->is('api/*'), fn ($q) => $q->whereIn('estado', ['pagada', 'sin_saldo', 'anulada']))
             ->when($datos['estado'] ?? null, fn ($q, $estado) => $q->where('estado', $estado))
             ->latest('id')->paginate($datos['per_page'] ?? 10)->appends($datos);
 
         return $request->is('api/*')
             ? response()->json($nominas->through(fn ($nomina) => $this->datosNomina($nomina)))
-            : view('nominas.index', compact('nominas', 'papelera') + $this->opciones());
+            : view('nominas.index', compact('nominas', 'papelera', 'pendientes') + $this->opciones());
     }
 
     public function create()
@@ -103,26 +112,17 @@ class NominaController extends Controller
         return $this->escribir($request, fn () => $this->gestion->papelera($nomina, true), 'Borrador restaurado.');
     }
 
-    public function comprobante(Nomina $nomina)
+    public function comprobante(Request $request, Nomina $nomina)
     {
         abort_unless(in_array($nomina->estado, ['pagada', 'sin_saldo'], true), 404);
         $nomina->load('empleado', 'periodo', 'pagador');
 
-        $lineas = [
-            'GLAMORA', 'Comprobante de nómina de demostración', 'Nómina #'.$nomina->id, '',
-            'Empleado: '.$nomina->empleado->nombre,
-            'Período: '.$nomina->periodo->fecha_inicio->format('d/m/Y').' – '.$nomina->periodo->fecha_fin->format('d/m/Y'),
-            'Salario base: L '.$nomina->salario_base,
-            'Base comisionable: L '.$nomina->base_comisionable,
-            'Comisión ('.$nomina->porcentaje_comision.' %): L '.$nomina->comision,
-            'Deducciones: L '.$nomina->deducciones, 'Total neto: L '.$nomina->total_neto, '',
-            $nomina->pagado_at ? 'Registrado en Honduras: '.$nomina->pagado_at->setTimezone('America/Tegucigalpa')->format('d/m/Y H:i')
-                : 'Liquidación sin saldo.',
-        ];
+        $disposicion = $request->query('vista') === 'imprimir' ? 'inline' : 'attachment';
 
-        return response(ComprobantePdf::generar($lineas), 200, [
+        return response(ComprobantePdf::nomina($nomina), 200, [
             'Content-Type' => 'application/pdf',
-            'Content-Disposition' => 'attachment; filename="GLAMORA-nomina-'.$nomina->id.'.pdf"',
+            'Content-Disposition' => $disposicion.'; filename="GLAMORA-nomina-'.$nomina->id.'.pdf"',
+            'Cache-Control' => 'private, no-store',
             'X-Content-Type-Options' => 'nosniff',
         ]);
     }
@@ -133,15 +133,41 @@ class NominaController extends Controller
             'empleado_id' => 'nullable|integer|min:1', 'q' => 'nullable|string|max:100',
             'papelera' => 'nullable|boolean', 'per_page' => 'nullable|in:10,20,50',
         ], $this->mensajes());
+        if (! $request->is('api/*')) {
+            $texto = trim($datos['q'] ?? '');
+            $empleado = Empleado::find($datos['empleado_id'] ?? null);
+            $resultados = collect();
+            if ($texto !== '') {
+                $codigo = Empleado::idDeReferencia($texto) ?? (ctype_digit($texto) ? (int) $texto : null);
+                $literal = strtr($texto, ['!' => '!!', '%' => '!%', '_' => '!_']);
+                $resultados = Empleado::query()->where(fn ($q) => $q->where(function ($nombre) use ($literal) {
+                    $nombre->whereRaw("nombre LIKE ? ESCAPE '!'", [$literal])
+                        ->orWhereRaw("nombre LIKE ? ESCAPE '!'", [$literal.' %'])
+                        ->orWhereRaw("nombre LIKE ? ESCAPE '!'", ['% '.$literal])
+                        ->orWhereRaw("nombre LIKE ? ESCAPE '!'", ['% '.$literal.' %']);
+                })
+                    ->when($codigo, fn ($q, $id) => $q->orWhereKey($id)))
+                    ->orderBy('nombre')->limit(21)->get();
+                if (! $empleado && $resultados->count() === 1) {
+                    return to_route('nominas.condiciones', ['empleado_id' => $resultados->first()->id]);
+                }
+            }
+
+            $hoy = today('America/Tegucigalpa')->toDateString();
+            $historial = CondicionSalarial::where('empleado_id', $empleado?->id)->latest('vigente_desde');
+            $actual = (clone $historial)->where('vigente_desde', '<=', $hoy)->first();
+            $condiciones = $historial->paginate(10)->appends(['empleado_id' => $empleado?->id]);
+
+            return view('nominas.condiciones', compact('empleado', 'resultados', 'texto', 'actual', 'condiciones'));
+        }
+
         $condiciones = CondicionSalarial::with('empleado')
             ->when($datos['papelera'] ?? false, fn ($q) => $q->onlyTrashed())
             ->when($datos['empleado_id'] ?? null, fn ($q, $id) => $q->where('empleado_id', $id))
             ->when($datos['q'] ?? null, fn ($q, $texto) => $q->whereHas('empleado', fn ($q) => $q->whereLike('nombre', '%'.$texto.'%')))
             ->latest('vigente_desde')->latest('id')->paginate($datos['per_page'] ?? 10)->appends($datos);
 
-        return $request->is('api/*')
-            ? response()->json($condiciones->through(fn ($c) => $this->datosCondicion($c)))
-            : view('nominas.condiciones', compact('condiciones') + $this->opciones());
+        return response()->json($condiciones->through(fn ($c) => $this->datosCondicion($c)));
     }
 
     public function verCondicion(Request $request, CondicionSalarial $condicion)
@@ -169,9 +195,19 @@ class NominaController extends Controller
         return $this->escribir($request, fn () => $this->gestion->condicion($datos), 'Nueva vigencia salarial registrada.', 201);
     }
 
+    public function corregirCondicion(Request $request, CondicionSalarial $condicion)
+    {
+        $datos = $request->validate([
+            'salario_por_periodo' => $this->reglaImporte(),
+            'porcentaje_comision' => ['required', 'decimal:0,2', 'numeric', 'between:0,100'],
+        ], $this->mensajes());
+
+        return $this->escribir($request, fn () => $this->gestion->corregirCondicion($condicion, $datos), 'Importes actualizados.');
+    }
+
     public function archivarCondicion(Request $request, CondicionSalarial $condicion)
     {
-        return $this->escribir($request, fn () => $this->gestion->archivarCondicion($condicion, false), 'Vigencia archivada.');
+        return $this->escribir($request, fn () => $this->gestion->archivarCondicion($condicion, false), 'Condición programada eliminada.');
     }
 
     public function restaurarCondicion(Request $request, int $id)
@@ -188,6 +224,9 @@ class NominaController extends Controller
             'hasta' => ['nullable', 'date_format:Y-m-d', Rule::when($request->filled('desde'), 'after_or_equal:desde')],
             'papelera' => 'nullable|boolean', 'per_page' => 'nullable|in:10,20,50',
         ], $this->mensajes());
+        if (! $request->is('api/*') && ! ($datos['papelera'] ?? false)) {
+            $datos['estado'] ??= 'abierto';
+        }
         $periodos = PeriodoNomina::withCount('nominas')->when($datos['papelera'] ?? false, fn ($q) => $q->onlyTrashed())
             ->when($datos['estado'] ?? null, fn ($q, $estado) => $q->where('estado', $estado))
             ->when($datos['desde'] ?? null, fn ($q, $desde) => $q->whereDate('fecha_fin', '>=', $desde))

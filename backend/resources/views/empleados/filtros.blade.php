@@ -2,7 +2,7 @@
     $ruta = route($papelera ? 'empleados.papelera' : 'empleados.index');
     $campos = ['q' => ['Buscar empleado', 'search']];
     if ($administrador) {
-        $campos += ['fecha_desde' => ['Ingresó desde', 'date'], 'fecha_hasta' => ['Ingresó hasta', 'date']];
+        $campos += ['fecha' => ['Fecha de ingreso', 'date']];
     }
 @endphp
 
@@ -13,7 +13,7 @@
             <label for="{{ $campo }}">{{ $etiqueta }}</label>
             <input class="control" id="{{ $campo }}" name="{{ $campo }}" type="{{ $tipo }}"
                    value="{{ is_scalar($valor) ? $valor : '' }}"
-                   @if ($campo === 'q') placeholder="Nombre o cargo" maxlength="100" @endif
+                   @if ($campo === 'q') placeholder="Código, nombre o cargo" maxlength="100" @endif
                    @error($campo) aria-invalid="true" aria-describedby="{{ $campo }}-error" @enderror>
             @error($campo)
                 <span class="field-error" id="{{ $campo }}-error">{{ $message }}</span>
@@ -45,8 +45,7 @@
     </div>
 
     <div class="clientes-acciones">
-        <button class="button button-primary" type="submit">Aplicar</button>
-        <a class="button button-outline" href="{{ $ruta }}">Limpiar filtros</a>
+        <x-acciones-filtros :limpiar="$ruta" etiqueta="Limpiar filtros" />
     </div>
 
     @error('page')<p class="notice notice-error clientes-error-filtros" role="alert">{{ $message }}</p>@enderror

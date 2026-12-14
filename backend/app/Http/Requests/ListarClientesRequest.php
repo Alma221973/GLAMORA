@@ -17,7 +17,7 @@ class ListarClientesRequest extends FormRequest
 
     public function criterios(): array
     {
-        return $this->safe()->only(['q', 'fecha_desde', 'fecha_hasta', 'per_page']);
+        return $this->safe()->only(['q', 'fecha', 'fecha_desde', 'fecha_hasta', 'per_page']);
     }
 
     protected function getRedirectUrl(): string
@@ -29,6 +29,7 @@ class ListarClientesRequest extends FormRequest
     {
         return [
             'q' => ['nullable', 'string', 'max:100'],
+            'fecha' => ['bail', 'nullable', 'date_format:Y-m-d'],
             'fecha_desde' => ['bail', 'nullable', 'date_format:Y-m-d'],
             'fecha_hasta' => [
                 'bail', 'nullable', 'date_format:Y-m-d',
@@ -44,6 +45,7 @@ class ListarClientesRequest extends FormRequest
         return [
             'q.string' => 'Escribe un texto para buscar clientes.',
             'q.max' => 'La búsqueda puede tener hasta 100 caracteres.',
+            'fecha.date_format' => 'Selecciona una fecha válida.',
             'fecha_desde.date_format' => 'Selecciona una fecha inicial válida.',
             'fecha_hasta.date_format' => 'Selecciona una fecha final válida.',
             'fecha_hasta.after_or_equal' => 'La fecha final debe ser igual o posterior a la inicial.',

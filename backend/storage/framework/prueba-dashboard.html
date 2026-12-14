@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <title>Administración · GLAMORA</title>
+    <script>
+        try {
+            const savedTheme = localStorage.getItem('glamora-theme');
+            if (['light', 'dark'].includes(savedTheme)) document.documentElement.dataset.theme = savedTheme;
+        } catch {}
+    </script>
+    
+    
+</head>
+<body>
+    <a class="skip-link" href="#contenido">Saltar al contenido</a>
+        <header class="site-header admin-header">
+        <div class="container header-row">
+            <a class="brand-lockup" href="http://127.0.0.1:8000/admin">
+                <svg class="brand-leaves" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+    <path d="M16 29V14M16 21C9 21 5 17 4 10c7 1 11 4 12 11Zm0 0c7 0 11-4 12-11-7 1-11 4-12 11Zm0-5c-5-4-5-8 0-13 5 5 5 9 0 13Z"/>
+</svg>
+                <span class="wordmark">GLAMORA<span>ADMINISTRACIÓN</span></span>
+            </a>
+            <div class="site-tools">
+
+                <button class="theme-toggle" type="button" data-theme-toggle aria-label="Modo oscuro" aria-pressed="false" hidden>
+    <span aria-hidden="true">◐</span>
+    <span>Tema</span>
+</button>
+                <form method="POST" action="http://127.0.0.1:8000/logout">
+    <input type="hidden" name="_token" value="" autocomplete="off">    <button class="button button-outline" type="submit">Cerrar sesión</button>
+</form>
+            </div>
+        </div>
+    </header>
+    <div class="admin-workspace container">
+                    <button class="button button-outline menu-toggle admin-plegar" type="button" hidden data-menu-toggle="gestion" aria-controls="gestion" aria-expanded="false"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M9 4v16m4-11 3 3-3 3"/></svg></button>
+            <aside class="admin-sidebar" id="gestion" data-menu>
+                <nav aria-label="Gestión">
+                    <section class="admin-nav-group" aria-label="Operaciones">
+                        <h2>Operaciones</h2>
+                        <a href="http://127.0.0.1:8000/admin" >Panel</a>
+                        <a href="http://127.0.0.1:8000/admin/reservaciones" >Reservaciones</a>
+                                                    <a href="http://127.0.0.1:8000/admin/pos" >Punto de venta</a>
+                            <a href="http://127.0.0.1:8000/admin/ventas" >Ventas</a>
+                            <a href="http://127.0.0.1:8000/admin/pedidos" >Pedidos</a>
+                                            </section>
+                    <section class="admin-nav-group" aria-label="Directorios">
+                        <h2>Directorios</h2>
+                        <a href="http://127.0.0.1:8000/admin/clientes" >Clientes</a>
+                        <a href="http://127.0.0.1:8000/admin/empleados" >Empleados</a>
+                        <a href="http://127.0.0.1:8000/admin/servicios" >Servicios</a>
+                        <a href="http://127.0.0.1:8000/admin/productos" >Productos</a>
+                    </section>
+                                                                <section class="admin-nav-group" aria-label="Administración">
+                            <h2>Administración</h2>
+                            <a href="http://127.0.0.1:8000/admin/usuarios" >Usuarios, roles y permisos</a>
+                            <a href="http://127.0.0.1:8000/admin/fidelidad" >Fidelidad</a>
+                            <a href="http://127.0.0.1:8000/admin/nominas" >Nóminas</a>
+                        </section>
+                                    </nav>
+            </aside>
+                <main class="admin-content " id="contenido" tabindex="-1">
+                            <header class="page-hero admin-hero">
+        <div><p class="eyebrow">Domingo</p><h1>Panel administrativo</h1>
+        <p>Hola, Prueba. ¿Qué quieres gestionar hoy?</p></div>
+        <a class="button button-primary" href="http://127.0.0.1:8000/admin/pos">Abrir punto de venta</a>
+    </header>
+        <nav class="panel-hoy" aria-label="Trabajo pendiente">
+                    <a href="http://127.0.0.1:8000/admin/reservaciones/calendario?vista=dia"><span>Citas activas de hoy</span><strong>3</strong><span aria-hidden="true">↗</span></a>
+                    <a href="http://127.0.0.1:8000/admin/pedidos?estado=pendiente_retiro"><span>Por preparar</span><strong>2</strong><span aria-hidden="true">↗</span></a>
+                    <a href="http://127.0.0.1:8000/admin/pedidos?estado=listo_retiro"><span>Listos para recoger</span><strong>1</strong><span aria-hidden="true">↗</span></a>
+                    <a href="http://127.0.0.1:8000/admin/ventas?estado=borrador"><span>Ventas por cobrar</span><strong>4</strong><span aria-hidden="true">↗</span></a>
+            </nav>
+        <section class="admin-acciones" aria-label="Accesos de trabajo">
+                    <a class="card admin-accion" href="http://127.0.0.1:8000/admin/reservaciones/calendario">
+                <span class="panel-marca" aria-hidden="true"><svg class="brand-leaves" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+    <path d="M16 29V14M16 21C9 21 5 17 4 10c7 1 11 4 12 11Zm0 0c7 0 11-4 12-11-7 1-11 4-12 11Zm0-5c-5-4-5-8 0-13 5 5 5 9 0 13Z"/>
+</svg>
+</span>
+                <h2>Agenda</h2><p>Consulta las citas por día, semana o profesional.</p>
+                <span class="panel-ir">Ver calendario <span aria-hidden="true">→</span></span>
+            </a>
+                    <a class="card admin-accion" href="http://127.0.0.1:8000/admin/pedidos">
+                <span class="panel-marca" aria-hidden="true"><svg class="brand-leaves" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+    <path d="M16 29V14M16 21C9 21 5 17 4 10c7 1 11 4 12 11Zm0 0c7 0 11-4 12-11-7 1-11 4-12 11Zm0-5c-5-4-5-8 0-13 5 5 5 9 0 13Z"/>
+</svg>
+</span>
+                <h2>Pedidos</h2><p>Revisa lo que está pendiente de preparar o recoger.</p>
+                <span class="panel-ir">Ver pedidos <span aria-hidden="true">→</span></span>
+            </a>
+                    <a class="card admin-accion" href="http://127.0.0.1:8000/admin/ventas">
+                <span class="panel-marca" aria-hidden="true"><svg class="brand-leaves" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+    <path d="M16 29V14M16 21C9 21 5 17 4 10c7 1 11 4 12 11Zm0 0c7 0 11-4 12-11-7 1-11 4-12 11Zm0-5c-5-4-5-8 0-13 5 5 5 9 0 13Z"/>
+</svg>
+</span>
+                <h2>Ventas</h2><p>Retoma cobros pendientes y consulta comprobantes.</p>
+                <span class="panel-ir">Ver ventas <span aria-hidden="true">→</span></span>
+            </a>
+                    <a class="card admin-accion" href="http://127.0.0.1:8000/admin/clientes">
+                <span class="panel-marca" aria-hidden="true"><svg class="brand-leaves" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+    <path d="M16 29V14M16 21C9 21 5 17 4 10c7 1 11 4 12 11Zm0 0c7 0 11-4 12-11-7 1-11 4-12 11Zm0-5c-5-4-5-8 0-13 5 5 5 9 0 13Z"/>
+</svg>
+</span>
+                <h2>Clientes</h2><p>Busca fichas y consulta sus datos de contacto.</p>
+                <span class="panel-ir">Ver clientes <span aria-hidden="true">→</span></span>
+            </a>
+                    <a class="card admin-accion" href="http://127.0.0.1:8000/admin/empleados">
+                <span class="panel-marca" aria-hidden="true"><svg class="brand-leaves" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+    <path d="M16 29V14M16 21C9 21 5 17 4 10c7 1 11 4 12 11Zm0 0c7 0 11-4 12-11-7 1-11 4-12 11Zm0-5c-5-4-5-8 0-13 5 5 5 9 0 13Z"/>
+</svg>
+</span>
+                <h2>Empleados</h2><p>Gestiona fichas, horarios y servicios asignados.</p>
+                <span class="panel-ir">Ver empleados <span aria-hidden="true">→</span></span>
+            </a>
+                    <a class="card admin-accion" href="http://127.0.0.1:8000/admin/servicios">
+                <span class="panel-marca" aria-hidden="true"><svg class="brand-leaves" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+    <path d="M16 29V14M16 21C9 21 5 17 4 10c7 1 11 4 12 11Zm0 0c7 0 11-4 12-11-7 1-11 4-12 11Zm0-5c-5-4-5-8 0-13 5 5 5 9 0 13Z"/>
+</svg>
+</span>
+                <h2>Servicios</h2><p>Organiza el catálogo, precios y duración.</p>
+                <span class="panel-ir">Ver servicios <span aria-hidden="true">→</span></span>
+            </a>
+                    <a class="card admin-accion" href="http://127.0.0.1:8000/admin/productos">
+                <span class="panel-marca" aria-hidden="true"><svg class="brand-leaves" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+    <path d="M16 29V14M16 21C9 21 5 17 4 10c7 1 11 4 12 11Zm0 0c7 0 11-4 12-11-7 1-11 4-12 11Zm0-5c-5-4-5-8 0-13 5 5 5 9 0 13Z"/>
+</svg>
+</span>
+                <h2>Productos</h2><p>Consulta existencias y administra la tienda.</p>
+                <span class="panel-ir">Ver productos <span aria-hidden="true">→</span></span>
+            </a>
+                    <a class="card admin-accion" href="http://127.0.0.1:8000/admin/nominas">
+                <span class="panel-marca" aria-hidden="true"><svg class="brand-leaves" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+    <path d="M16 29V14M16 21C9 21 5 17 4 10c7 1 11 4 12 11Zm0 0c7 0 11-4 12-11-7 1-11 4-12 11Zm0-5c-5-4-5-8 0-13 5 5 5 9 0 13Z"/>
+</svg>
+</span>
+                <h2>Nóminas</h2><p>Revisa liquidaciones, vigencias y períodos.</p>
+                <span class="panel-ir">Ver nóminas <span aria-hidden="true">→</span></span>
+            </a>
+                    <a class="card admin-accion" href="http://127.0.0.1:8000/admin/fidelidad">
+                <span class="panel-marca" aria-hidden="true"><svg class="brand-leaves" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+    <path d="M16 29V14M16 21C9 21 5 17 4 10c7 1 11 4 12 11Zm0 0c7 0 11-4 12-11-7 1-11 4-12 11Zm0-5c-5-4-5-8 0-13 5 5 5 9 0 13Z"/>
+</svg>
+</span>
+                <h2>Fidelidad</h2><p>Consulta puntos y modera valoraciones.</p>
+                <span class="panel-ir">Ver fidelidad <span aria-hidden="true">→</span></span>
+            </a>
+                    <a class="card admin-accion" href="http://127.0.0.1:8000/admin/usuarios">
+                <span class="panel-marca" aria-hidden="true"><svg class="brand-leaves" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+    <path d="M16 29V14M16 21C9 21 5 17 4 10c7 1 11 4 12 11Zm0 0c7 0 11-4 12-11-7 1-11 4-12 11Zm0-5c-5-4-5-8 0-13 5 5 5 9 0 13Z"/>
+</svg>
+</span>
+                <h2>Usuarios, roles y permisos</h2><p>Gestiona cuentas y revisa el historial de seguridad.</p>
+                <span class="panel-ir">Gestionar acceso <span aria-hidden="true">→</span></span>
+            </a>
+            </section>
+        </main>
+    </div>
+</body>
+</html>

@@ -7,6 +7,7 @@ use App\Enums\UserRole;
 use App\Models\Cliente;
 use App\Models\Pedido;
 use App\Models\Producto;
+use App\Models\Reservacion;
 use App\Models\Servicio;
 use App\Models\Venta;
 use App\Support\ComprobantePdf;
@@ -39,6 +40,24 @@ class ComercioController extends Controller
 
     public function pedidos(Request $request)
     {
+        if ($request->routeIs('comercio.mis-pedidos')) {
+            $grupos = ['activos' => ['listo_retiro', 'pendiente_retiro'], 'recogidos' => ['recogido'], 'cancelados' => ['cancelado']];
+            $datos = $request->validate(['grupo' => 'nullable|in:activos,recogidos,cancelados', 'q' => 'nullable|string|max:100', 'page' => 'nullable|integer|min:1'],
+                ['q.max' => 'Busca con un máximo de 100 caracteres.']);
+            $grupo = $datos['grupo'] ?? 'activos';
+            $base = Pedido::whereHas('cliente', fn ($q) => $q->where('user_id', $request->user()->id))
+                ->with('detalles.producto', 'venta');
+            $activos = (clone $base)->whereIn('estado', $grupos['activos'])->count();
+            $filas = $base->whereIn('estado', $grupos[$grupo])
+                ->when($grupo === 'recogidos', fn ($q) => $q->whereHas('venta', fn ($v) => $v->where('estado', 'finalizada')))
+                ->when(filled($datos['q'] ?? null), fn ($q) => $q->whereHas('detalles',
+                    fn ($detalle) => $detalle->whereLike('nombre_acordado', '%'.$datos['q'].'%')))
+                ->orderByRaw("case estado when 'listo_retiro' then 0 when 'pendiente_retiro' then 1 else 2 end")
+                ->latest('id')->paginate(10)->appends($datos);
+
+            return view('comercio.mis-pedidos', compact('filas', 'grupo', 'activos'));
+        }
+
         $query = Pedido::query();
         if ($request->user()->role === UserRole::Cliente) {
             $query->where('cliente_id', $this->ficha($request)->id);
@@ -55,9 +74,22 @@ class ComercioController extends Controller
             'desde' => 'nullable|date_format:Y-m-d', 'hasta' => ['nullable', 'date_format:Y-m-d', Rule::when($request->filled('desde'), 'after_or_equal:desde')],
             'page' => 'nullable|integer|min:1', 'per_page' => 'nullable|in:10,20,50']);
         $zona = 'America/Tegucigalpa';
-        $filas = $query->with('cliente')
-            ->when($datos['q'] ?? null, fn ($q, $texto) => $q->where(fn ($q) => $q->where('id', ctype_digit($texto) && strlen($texto) < 19 ? $texto : 0)
-                ->orWhereHas('cliente', fn ($q) => $q->whereLike('nombre', '%'.$texto.'%'))))
+        if ($tipo === 'pedidos' && ! $request->is('api/*')) {
+            $query->with('venta:id,pedido_id,estado');
+        }
+        $filas = $query->with($request->is('api/*') ? 'cliente' : 'cliente.usuario')
+            ->when($datos['q'] ?? null, function ($q, $texto) {
+                if ($clienteId = Cliente::idDeReferencia($texto)) {
+                    return $q->where('cliente_id', $clienteId);
+                }
+                if ($id = $q->getModel()::idDeReferencia($texto)) {
+                    return $q->whereKey($id);
+                }
+
+                return $q->where(fn ($filtro) => $filtro
+                    ->where('id', ctype_digit($texto) && strlen($texto) < 19 ? $texto : 0)
+                    ->orWhereHas('cliente', fn ($cliente) => $cliente->whereLike('nombre', '%'.$texto.'%')));
+            })
             ->when($datos['estado'] ?? null, fn ($q, $estado) => $q->where('estado', $estado))
             ->when($datos['desde'] ?? null, fn ($q, $fecha) => $q->where('created_at', '>=', CarbonImmutable::parse($fecha, $zona)->utc()))
             ->when($datos['hasta'] ?? null, fn ($q, $fecha) => $q->where('created_at', '<', CarbonImmutable::parse($fecha, $zona)->addDay()->utc()))
@@ -77,7 +109,10 @@ class ComercioController extends Controller
     public function pedido(Request $request, Pedido $pedido)
     {
         $this->verPedido($request, $pedido);
-        $pedido->load('detalles', 'venta');
+        if (! $request->is('api/*')) {
+            $pedido->load('cliente.usuario');
+        }
+        $pedido->load($request->is('api/*') ? 'detalles' : 'detalles.producto', 'venta');
         $data = $pedido->only(['id', 'estado', 'total']) + [
             'detalles' => $pedido->detalles->map->only(['producto_id', 'nombre_acordado', 'cantidad', 'precio_unitario']),
             'venta_id' => $pedido->venta?->id,
@@ -97,9 +132,23 @@ class ComercioController extends Controller
         $venta = $venta?->exists ? $venta->load('detalles') : null;
         $productos = Producto::where('estado', 'activo')->orderBy('nombre')->get();
         $servicios = Servicio::where('estado', 'activo')->orderBy('nombre')->get();
-        $clientes = Cliente::orderBy('nombre')->get(['id', 'nombre']);
+        $campos = $request->user()->can('viewAny', Cliente::class) ? ['id', 'nombre', 'telefono', 'user_id'] : ['id', 'nombre'];
+        $clientes = Cliente::with('usuario')->orderBy('nombre')->get($campos);
 
-        return view('comercio.pos', compact('productos', 'servicios', 'venta', 'clientes') + ['clave' => Str::uuid()->toString()]);
+        $citas = ! $request->user()->permite('reservaciones:leer') ? collect() : Reservacion::where('estado', 'completada')
+            ->whereDoesntHave('venta', fn ($q) => $q->withTrashed()
+                ->when($venta, fn ($q) => $q->whereKeyNot($venta->id)))
+            ->with(['detalles.servicio' => fn ($q) => $q->withTrashed()->select('id', 'nombre')])
+            ->latest('inicio_at')->get(['id', 'cliente_id', 'inicio_at'])
+            ->filter(fn ($cita) => $request->user()->can('view', $cita));
+        if (! $venta && $request->filled('cita') && ! $citas->contains('id', $request->integer('cita'))) {
+            return to_route('comercio.ventas')->with('error', 'La cita ya no está disponible para cobrar. Revisa las ventas existentes.');
+        }
+        if ($venta?->reservacion_id && ! $citas->contains('id', $venta->reservacion_id)) {
+            abort(403, 'No puedes editar la cita vinculada.');
+        }
+
+        return view('comercio.pos', compact('productos', 'servicios', 'venta', 'clientes', 'citas') + ['clave' => Str::uuid()->toString()]);
     }
 
     public function guardarVenta(Request $request, ?Venta $venta = null)
@@ -131,12 +180,40 @@ class ComercioController extends Controller
             $request->session()->put('clave_pedido', $clave);
         }
 
-        return view('comercio.carrito', compact('carrito', 'productos', 'clave'));
+        $resumen = $this->resumenCarrito($carrito, $productos);
+
+        return view('comercio.carrito', compact('carrito', 'productos', 'clave', 'resumen'));
+    }
+
+    private function resumenCarrito(array $carrito, iterable $productos): array
+    {
+        $total = 0;
+        $subtotales = [];
+        $disponible = count($carrito) > 0;
+        foreach ($productos as $producto) {
+            $cantidad = $carrito[$producto->id];
+            $importe = GestionarComercio::centavos($producto->precio) * $cantidad;
+            $subtotales[$producto->id] = GestionarComercio::importe($importe);
+            $total += $importe;
+            if ($cantidad > $producto->existencia - $producto->reservadas) {
+                $disponible = false;
+            }
+        }
+
+        return [
+            'unidades' => array_sum($carrito),
+            'subtotales' => $subtotales,
+            'total' => GestionarComercio::importe($total),
+            'disponible' => $disponible && count($subtotales) === count($carrito),
+        ];
     }
 
     public function actualizarCarrito(Request $request)
     {
         abort_unless($request->user()->role === UserRole::Cliente, 403);
+        if ($request->boolean('quitar')) {
+            $request->merge(['cantidad' => 0]);
+        }
         $datos = $request->validate(['producto_id' => 'required|integer|min:1', 'cantidad' => 'required|integer|between:0,1000', 'agregar' => 'nullable|boolean']);
         $carrito = $request->session()->get('carrito_glamora', []);
         $id = (int) $datos['producto_id'];
@@ -146,12 +223,26 @@ class ComercioController extends Controller
         } else {
             $p = Producto::where('estado', 'activo')->findOrFail($id);
             if ($cantidad > min(1000, $p->existencia - $p->reservadas) || (! isset($carrito[$id]) && count($carrito) >= 20)) {
-                return back()->withErrors(['carrito' => 'La cantidad no está disponible o alcanzaste el máximo de 20 productos distintos.']);
+                throw ValidationException::withMessages(['carrito' => $cantidad > $p->existencia - $p->reservadas
+                    ? 'No hay suficientes unidades disponibles.' : 'Puedes elegir hasta 20 productos distintos.']);
             }
             $carrito[$id] = $cantidad;
         }
         $request->session()->put('carrito_glamora', $carrito);
+        if ($request->expectsJson()) {
+            $productos = Producto::where('estado', 'activo')->whereKey(array_keys($carrito))->get();
+            $clave = (string) Str::uuid();
+            $request->session()->put('clave_pedido', $clave);
+
+            return response()->json($this->resumenCarrito($carrito, $productos) + [
+                'cantidad' => $cantidad, 'clave' => $clave,
+            ])->header('Cache-Control', 'private, no-store');
+        }
         $request->session()->forget('clave_pedido');
+
+        if ($request->boolean('volver_tienda') && !empty($datos['agregar']) && $cantidad > 0) {
+            return to_route('productos.catalogo')->with('exito', $p->nombre.' se agregó a tu carrito.');
+        }
 
         return back()->with('exito', 'Carrito actualizado.');
     }
@@ -214,12 +305,11 @@ class ComercioController extends Controller
 
     private function cobrar(Request $request, int $id, bool $retiro)
     {
-        $cobros = collect($request->input('cobros', []))->filter(fn ($c) => ! is_array($c) || ! empty($c['metodo']) || ! empty($c['monto']))->values()->all();
-        $request->merge(['cobros' => $cobros]);
-        $datos = $request->validate(['clave_solicitud' => 'required|uuid', 'cobros' => 'required|array|list|min:1|max:5',
+        $datos = $request->validate(['clave_solicitud' => 'required|uuid', 'cobros' => 'required|array|list|size:1',
             'cobros.*' => 'array:metodo,monto', 'cobros.*.metodo' => 'required|in:efectivo,tarjeta,transferencia',
             'cobros.*.monto' => ['required', 'regex:/^\d{1,10}(\.\d{1,2})?$/', 'numeric', 'gt:0']], [
-                'cobros.required' => 'Registra al menos un cobro.', 'cobros.*.monto.regex' => 'Usa un importe con máximo dos decimales.',
+                'cobros.required' => 'Selecciona un método de pago.', 'cobros.size' => 'Selecciona un solo método de pago.',
+                'cobros.*.metodo.required' => 'Selecciona un método de pago.', 'cobros.*.monto.regex' => 'Usa un importe con máximo dos decimales.',
             ]);
         $normalizados = array_map(fn ($c) => ['metodo' => $c['metodo'], 'monto' => GestionarComercio::importe(GestionarComercio::centavos((string) $c['monto']))], $datos['cobros']);
 
@@ -235,12 +325,20 @@ class ComercioController extends Controller
         return $this->escribir($request, fn () => $this->comercio->anular($venta->id, $d['motivo'], (bool) ($d['devolver'] ?? false)));
     }
 
+    public function eliminarPedido(Pedido $pedido)
+    {
+        Gate::authorize('administrar', Venta::class);
+        $this->comercio->archivarPedidoCancelado($pedido->id);
+
+        return to_route('comercio.pedidos')->with('exito', 'Pedido cancelado eliminado del listado.');
+    }
+
     public function eliminar(Request $request, Venta $venta)
     {
         Gate::authorize('administrar', Venta::class);
         $this->comercio->papelera($venta->id, false);
 
-        return $request->is('api/*') ? response()->noContent() : redirect()->route('comercio.ventas')->with('exito', 'Borrador archivado.');
+        return $request->is('api/*') ? response()->noContent() : redirect()->route('comercio.ventas')->with('exito', 'Venta eliminada del listado.');
     }
 
     public function restaurar(Request $request, int $id)
@@ -248,7 +346,7 @@ class ComercioController extends Controller
         Gate::authorize('administrar', Venta::class);
         $this->comercio->papelera($id, true);
 
-        return $request->is('api/*') ? response()->noContent() : back()->with('exito', 'Borrador restaurado.');
+        return $request->is('api/*') ? response()->noContent() : back()->with('exito', 'Venta restaurada.');
     }
 
     public function pagos(Request $request, Venta $venta)
@@ -261,23 +359,40 @@ class ComercioController extends Controller
             ->latest('id')->paginate($f['per_page'] ?? 10)->appends($f));
     }
 
+    public function factura(Request $request, Pedido $pedido)
+    {
+        $this->verPedido($request, $pedido);
+        abort_unless($pedido->estado === 'recogido', 404);
+        $venta = $pedido->venta()->where('estado', 'finalizada')->firstOrFail();
+        Gate::authorize('view', $venta);
+        $venta->load('detalles', 'pagos');
+
+        return response()->view('comercio.factura', compact('venta'))
+            ->header('Cache-Control', 'private, no-store');
+    }
+
+    public function facturaCita(Venta $venta)
+    {
+        Gate::authorize('view', $venta);
+        abort_unless($venta->estado === 'finalizada' && $venta->reservacion?->estado === 'completada'
+            && $venta->reservacion->cliente_id === $venta->cliente_id && !$venta->reservacion->trashed(), 404);
+        $venta->load('detalles', 'pagos');
+
+        return response()->view('comercio.factura', compact('venta'))
+            ->header('Cache-Control', 'private, no-store');
+    }
+
     public function comprobante(Venta $venta)
     {
         Gate::authorize('view', $venta);
         abort_if($venta->estado === 'borrador', 404);
         $venta->load('detalles', 'pagos');
-        $lineas = ['GLAMORA', 'Comprobante de demostración', 'Venta #'.$venta->id.' — '.strtoupper($venta->estado),
-            'Fecha en Honduras: '.$venta->vendida_at->setTimezone('America/Tegucigalpa')->format('d/m/Y H:i'), ''];
-        foreach ($venta->detalles as $d) {
-            $lineas[] = $d->cantidad.' x '.Str::limit($d->nombre_acordado, 54).' · L '.$d->precio_unitario;
-        }
-        $lineas[] = 'Total L '.$venta->total;
-        foreach ($venta->pagos as $p) {
-            $lineas[] = ucfirst($p->tipo).' · '.ucfirst($p->metodo).' · L '.$p->monto;
-        }
+        $cliente = auth()->user()->role === UserRole::Cliente;
+        $archivo = $cliente ? 'GLAMORA-comprobante' : 'GLAMORA-venta-'.$venta->id;
+        $disposicion = request()->boolean('imprimir') ? 'inline' : 'attachment';
 
-        return response(ComprobantePdf::generar($lineas), 200, [
-            'Content-Type' => 'application/pdf', 'Content-Disposition' => 'attachment; filename="GLAMORA-venta-'.$venta->id.'.pdf"',
+        return response(ComprobantePdf::factura($venta), 200, [
+            'Content-Type' => 'application/pdf', 'Content-Disposition' => $disposicion.'; filename="'.$archivo.'.pdf"',
             'Cache-Control' => 'private, no-store',
         ]);
     }
@@ -320,6 +435,9 @@ class ComercioController extends Controller
     private function fichaVenta(Request $request, Venta $venta, int $codigo = 200)
     {
         $venta->load('detalles', 'pagos');
+        if (! $request->is('api/*')) {
+            $venta->load('cliente.usuario', 'detalles.producto', 'detalles.servicio');
+        }
         $d = $venta->only(['id', 'estado', 'total', 'pedido_id', 'reservacion_id', 'vendida_at']) + [
             'detalles' => $venta->detalles->map->only(['producto_id', 'servicio_id', 'nombre_acordado', 'cantidad', 'precio_unitario']),
             'pagos' => $venta->pagos->map->only(['id', 'metodo', 'tipo', 'monto', 'registrado_at']),
@@ -343,13 +461,21 @@ class ComercioController extends Controller
                 return $this->fichaVenta($request, $registro, $codigo === 201 && ! $registro->wasRecentlyCreated ? 200 : $codigo);
             }
 
-            return redirect()->route('comercio.ventas.show', $registro)->with('exito', 'Operación registrada.');
+            return redirect()->route('comercio.ventas.show', $registro)->with('exito', match ($registro->estado) {
+                'borrador' => 'Venta guardada. Confirma el pago para completar el cobro.',
+                'finalizada' => $registro->pedido_id ? 'Pedido cobrado y entregado.' : 'Cobro registrado.',
+                default => 'Venta anulada.',
+            });
         }
         if ($request->is('api/*')) {
             return response()->json(['data' => $registro->only(['id', 'estado', 'total'])], $codigo === 201 && ! $registro->wasRecentlyCreated ? 200 : $codigo);
         }
 
-        return redirect()->route($request->user()->role === UserRole::Cliente ? 'comercio.mis-pedidos.show' : 'comercio.pedidos.show',$registro)->with('exito','Pedido actualizado.');
+        return redirect()->route($request->user()->role === UserRole::Cliente ? 'comercio.mis-pedidos.show' : 'comercio.pedidos.show',$registro)->with('exito',match ($registro->estado) {
+            'listo_retiro' => 'Pedido listo. Registra el cobro cuando entregues los productos.',
+            'cancelado' => 'Pedido cancelado. Se liberaron las unidades apartadas.',
+            default => 'Pedido actualizado.',
+        });
     }
 
     private function conflictoRespuesta(Request $request, ConflictHttpException $error)

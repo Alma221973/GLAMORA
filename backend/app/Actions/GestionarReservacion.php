@@ -109,6 +109,33 @@ class GestionarReservacion
         return $cliente;
     }
 
+    public function crearAccesoCliente(int $id, string $correo, string $clave): void
+    {
+        try {
+            DB::transaction(function () use ($id, $correo, $clave) {
+                $cliente = Cliente::lockForUpdate()->findOrFail($id);
+                if ($cliente->user_id) {
+                    throw ValidationException::withMessages(['correo' => 'Esta ficha ya tiene una cuenta vinculada.']);
+                }
+                if (User::where('email', $correo)->exists()) {
+                    throw ValidationException::withMessages(['correo' => 'Ya existe una cuenta con este correo. Usa Vincular cuenta existente.']);
+                }
+                if (Cliente::withTrashed()->whereKeyNot($id)->whereRaw('LOWER(correo_contacto) = ?', [$correo])->exists()) {
+                    throw ValidationException::withMessages(['correo' => 'Este correo figura en otra ficha. Verifica a quién pertenece antes de crear el acceso.']);
+                }
+                $cuenta = new User(['name' => $cliente->nombre, 'email' => $correo, 'password' => $clave]);
+                $cuenta->role = UserRole::Cliente;
+                $cuenta->saveOrFail();
+                $cliente->usuario()->associate($cuenta);
+                if (! $cliente->save()) {
+                    $this->invalida();
+                }
+            }, 3);
+        } catch (\Illuminate\Database\UniqueConstraintViolationException) {
+            throw ValidationException::withMessages(['correo' => 'No se pudo crear el acceso. Revisa si el correo ya está en uso.']);
+        }
+    }
+
     public function vincularCliente(int $id, string $correo): void
     {
         DB::transaction(function () use ($id, $correo) {
@@ -152,7 +179,7 @@ class GestionarReservacion
                 'completar', 'no-asistio' => $cita->estado === 'confirmada'
                     && ($accion === 'completar' ? $cita->fin_at : $cita->inicio_at)->isPast()
                     ? $cita->update(['estado' => $accion === 'completar' ? 'completada' : 'no_asistio']) : $this->invalida(),
-                'eliminar' => $cita->estado === 'cancelada' ? $cita->delete() : $this->invalida(),
+                'eliminar' => in_array($cita->estado, ['cancelada', 'no_asistio'], true) ? $cita->delete() : $this->invalida(),
                 'restaurar' => $cita->estado === 'cancelada' ? $cita->restore() : $this->invalida(),
                 default => abort(404),
             };

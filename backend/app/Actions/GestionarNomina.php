@@ -37,6 +37,19 @@ class GestionarNomina
         return $periodo;
     }
 
+    public function corregirCondicion(CondicionSalarial $condicion, array $datos): void
+    {
+        DB::transaction(function () use ($condicion, $datos) {
+            Empleado::lockForUpdate()->findOrFail($condicion->empleado_id);
+            $actual = CondicionSalarial::lockForUpdate()->findOrFail($condicion->id);
+            if (! $actual->esFutura() || $actual->nominas()->withTrashed()->lockForUpdate()->first()) {
+                $this->conflicto('Solo se pueden corregir condiciones futuras que nunca se han utilizado.');
+            }
+
+            $this->guardar($actual, $datos);
+        }, 3);
+    }
+
     public function archivarCondicion(CondicionSalarial $condicion, bool $restaurar): void
     {
         DB::transaction(function () use ($condicion, $restaurar) {

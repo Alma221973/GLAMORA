@@ -10,6 +10,7 @@ class Venta extends ModelBase
     protected $table = 'ventas';
 
     public const ESTADOS = ['borrador', 'finalizada', 'anulada'];
+    public const ETIQUETAS = ['borrador' => 'Pendiente de cobro', 'finalizada' => 'Cobrada', 'anulada' => 'Anulada'];
 
     protected function casts(): array
     {

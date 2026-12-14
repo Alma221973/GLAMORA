@@ -7,6 +7,7 @@ use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\GuardarEmpleadoRequest;
 use App\Http\Requests\ListarEmpleadosRequest;
+use App\Models\CondicionSalarial;
 use App\Models\Empleado;
 use App\Models\User;
 use App\Queries\EmpleadoQuery;
@@ -50,7 +51,14 @@ class EmpleadoController extends Controller
             $empleado->load('usuario:id,email');
         }
 
-        return view('empleados.show', compact('empleado', 'administrador'));
+        $condicion = null;
+        if ($administrador && Gate::allows('access-admin')) {
+            $condicion = CondicionSalarial::where('empleado_id', $empleado->id)
+                ->whereDate('vigente_desde', '<=', today('America/Tegucigalpa')->toDateString())
+                ->latest('vigente_desde')->first();
+        }
+
+        return view('empleados.show', compact('empleado', 'administrador', 'condicion'));
     }
 
     public function edit(Empleado $empleado): View

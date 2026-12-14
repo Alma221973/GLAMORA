@@ -41,8 +41,7 @@
                 <p>¿Primera visita? <a href="{{ route('registro') }}">Crear cuenta de cliente</a></p>
             </div>
             <figure class="login-photo">
-                <img src="{{ asset('recepcion.jpg') }}" width="1536" height="1024" alt="">
-                <figcaption>Ilustración conceptual de la recepción</figcaption>
+                <img src="{{ asset('recepcion.jpg') }}" width="1536" height="1024" alt="Recepción conceptual de GLAMORA">
             </figure>
         </div>
     </section>

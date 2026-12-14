@@ -121,7 +121,8 @@ class AuthenticationTest extends TestCase
             'email' => $user->email,
             'password' => $password,
             'role' => UserRole::Administrador->value,
-        ])->assertRedirect(route('home'));
+        ])->assertRedirect(route('cuenta'));
+        $this->get('/')->assertRedirect(route('cuenta'));
 
         $this->assertAuthenticatedAs($user);
         $this->get(route('admin.dashboard'))->assertForbidden();

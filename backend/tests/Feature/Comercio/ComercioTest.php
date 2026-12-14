@@ -43,7 +43,7 @@ class ComercioTest extends TestCase
         $p = Producto::sole();
         $this->assertSame('250.00', $p->precio);
         $this->get('/admin/productos/'.$p->id)->assertOk()->assertSee('Inventario');
-        $this->get('/productos?q=SKU&categoria=Cabello')->assertOk()->assertSee('Champú')->assertSee('Agotado');
+        $this->get('/productos?q=Champ&categoria=Cabello')->assertOk()->assertSee('Champú')->assertSee('Agotado');
         $this->get(route('productos.imagen', $p->id))->assertOk();
         $entrada = ['tipo' => 'entrada', 'cantidad' => 4, 'clave_operacion' => (string) Str::uuid()];
         $this->post('/admin/productos/'.$p->id.'/inventario', $entrada)->assertRedirect();
@@ -57,7 +57,7 @@ class ComercioTest extends TestCase
         $this->postJson('/api/v1/productos', $producto)->assertForbidden();
     }
 
-    public function test_pickup_apartado_exactly_once_split_payments_and_reversion(): void
+    public function test_retiro_exige_preparacion_cobro_unico_y_reversion(): void
     {
         [$admin,$cuenta,$cliente,$producto] = $this->recursos();
         $this->token($cuenta, ['comercio:pedir', 'comercio:leer']);
@@ -79,18 +79,65 @@ class ComercioTest extends TestCase
         $this->token($otro, ['comercio:leer']);
         $this->getJson('/api/v1/pedidos/'.$pedido->id)->assertForbidden();
         $this->token($admin, ['comercio:operar', 'comercio:leer', 'comercio:administrar']);
-        $cobros = ['clave_solicitud' => (string) Str::uuid(), 'cobros' => [['metodo' => 'efectivo', 'monto' => '100.00'], ['metodo' => 'tarjeta', 'monto' => '260.00']]];
+        $rutaPedido = '/api/v1/pedidos/'.$pedido->id;
+        $cobros = ['clave_solicitud' => (string) Str::uuid(), 'cobros' => [['metodo' => 'efectivo', 'monto' => '360.00']]];
+        $this->postJson($rutaPedido.'/cobrar', $cobros)->assertConflict();
+        $this->assertSame('pendiente_retiro', $pedido->fresh()->estado);
+        $this->assertDatabaseCount('pagos', 0);
+        $this->postJson($rutaPedido.'/preparar')->assertOk();
+        $this->postJson($rutaPedido.'/cobrar', [
+            'clave_solicitud' => (string) Str::uuid(),
+            'cobros' => [['metodo' => 'efectivo', 'monto' => '100.00'], ['metodo' => 'tarjeta', 'monto' => '260.00']],
+        ])->assertUnprocessable();
+        $this->postJson($rutaPedido.'/cancelar')->assertConflict();
+        $this->assertSame(2, $producto->fresh()->reservadas);
         $this->postJson('/api/v1/pedidos/'.$pedido->id.'/cobrar', $cobros)->assertOk()->assertJsonPath('data.total', '360.00');
         $this->postJson('/api/v1/pedidos/'.$pedido->id.'/cobrar', $cobros)->assertOk();
         $this->assertSame(0, $producto->fresh()->existencia);
         $this->assertSame(0, $producto->fresh()->reservadas);
-        $this->assertDatabaseCount('pagos', 2);
+        $this->assertDatabaseCount('pagos', 1);
+        $this->assertSame('recogido', $pedido->fresh()->estado);
         $venta = Venta::sole();
         $this->get('/comprobantes/'.$venta->id, ['Accept' => 'application/pdf'])->assertOk()->assertHeader('Content-Type', 'application/pdf');
+        $this->get('/comprobantes/'.$venta->id.'?imprimir=1')->assertOk()
+            ->assertHeader('Content-Disposition', 'inline; filename="GLAMORA-venta-'.$venta->id.'.pdf"')
+            ->assertSee('Total pagado', false);
+        $rutaFactura = route('comercio.factura', $pedido);
+        $this->actingAs($cuenta, 'web')->get('/mis-pedidos?grupo=recogidos')->assertOk()->assertSee($rutaFactura);
+        $this->get($rutaFactura)->assertOk()->assertSee('Total pagado')->assertSee('360.00')->assertSee('Imprimir');
+        $this->actingAs($otro, 'web')->get($rutaFactura)->assertForbidden();
+        $this->token($admin, ['comercio:operar', 'comercio:leer', 'comercio:administrar']);
         $this->postJson('/api/v1/ventas/'.$venta->id.'/anular', ['motivo' => 'Devolución ficticia', 'devolver' => true, 'reversion_confirmada' => true])->assertOk();
         $this->assertSame(2, $producto->fresh()->existencia);
-        $this->assertDatabaseCount('pagos', 4);
+        $this->assertDatabaseCount('pagos', 2);
         $this->deleteJson('/api/v1/ventas/'.$venta->id)->assertConflict();
+    }
+
+    public function test_compra_desde_login_regresa_al_catalogo_solo_al_agregar(): void
+    {
+        [, $cuenta, , $producto] = $this->recursos();
+        $ruta = '/comprar?producto='.$producto->id;
+        $this->actingAs($cuenta)->get($ruta)->assertOk()->assertSee('name="volver_tienda"', false);
+        $datos = ['producto_id' => $producto->id, 'agregar' => 1, 'volver_tienda' => 1];
+        $this->from($ruta)->post('/carrito', $datos + ['cantidad' => 1001])->assertRedirect($ruta)->assertSessionHasErrors('cantidad');
+        $this->post('/carrito', $datos + ['cantidad' => 1])->assertRedirect('/productos')
+            ->assertSessionHas('carrito_glamora.'.$producto->id, 1);
+        $this->get('/productos')->assertOk()->assertDontSee('name="volver_tienda"', false)->assertSee('1 en tu carrito');
+    }
+
+    public function test_carrito_actualiza_unidades_importes_y_eliminacion_sin_reservar_inventario(): void
+    {
+        [, $cuenta, , $producto] = $this->recursos();
+        $datos = ['producto_id' => $producto->id];
+        $this->actingAs($cuenta)->postJson('/carrito', $datos + ['cantidad' => 1, 'agregar' => 1])
+            ->assertOk()->assertJsonPath('unidades', 1);
+        $total = \App\Actions\GestionarComercio::importe(2 * \App\Actions\GestionarComercio::centavos($producto->precio));
+        $this->postJson('/carrito', $datos + ['cantidad' => 2])
+            ->assertOk()->assertJsonPath('unidades', 2)->assertJsonPath('total', $total);
+        $this->get('/carrito')->assertOk()->assertSee('Eliminar')->assertSee($total);
+        $this->postJson('/carrito', $datos + ['cantidad' => 0])
+            ->assertOk()->assertJsonPath('unidades', 0)->assertJsonPath('total', '0.00');
+        $this->assertSame(0, $producto->fresh()->reservadas);
     }
 
     public function test_blade_cart_cancel_release_and_pos_draft_workflow(): void
@@ -100,7 +147,10 @@ class ComercioTest extends TestCase
         $this->get('/carrito')->assertOk()->assertSee('Pago al recoger');
         $this->post('/mis-pedidos', ['clave_solicitud' => (string) Str::uuid()])->assertRedirect();
         $pedido = Pedido::sole();
-        $this->get('/mis-pedidos/'.$pedido->id)->assertOk()->assertSee('Pago pendiente al recoger');
+        $this->get('/mis-pedidos?'.http_build_query(['q' => $producto->nombre]))->assertOk()
+            ->assertSee($producto->nombre)->assertSee('Buscar')->assertDontSee('Por página')->assertDontSee('Desde');
+        $this->get('/mis-pedidos?q=zzzzzzz')->assertSee('No encontramos pedidos');
+        $this->get('/mis-pedidos/'.$pedido->id)->assertOk()->assertSee('Pago pendiente al recoger')->assertSee('Mi pedido')->assertDontSee($pedido->referencia())->assertDontSee('Pedido #'.$pedido->id);
         $this->post('/mis-pedidos/'.$pedido->id.'/cancelar')->assertRedirect();
         $this->post('/mis-pedidos/'.$pedido->id.'/cancelar')->assertRedirect();
         $this->assertSame(0, $producto->fresh()->reservadas);
@@ -139,10 +189,11 @@ class ComercioTest extends TestCase
         ]));
         $archivos = $productos->map->fotoDemostracion();
         $this->assertCount(20, $archivos->unique());
-        $catalogo = $this->get('/productos?per_page=20')->assertOk()->assertSee('Foto ilustrativa');
+        $catalogo = $this->get('/productos')->assertOk()->assertDontSee('Foto ilustrativa')->getContent()
+            .$this->get('/productos?page=2')->assertOk()->getContent();
         foreach ($productos as $producto) {
             $url = route('productos.imagen', $producto->id);
-            $catalogo->assertSee($url);
+            $this->assertStringContainsString($url, $catalogo);
             $this->get($url)->assertOk()->assertHeader('Content-Type', 'image/jpeg');
         }
 

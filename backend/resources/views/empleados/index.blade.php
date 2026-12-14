@@ -15,7 +15,6 @@
                 @if ($papelera)
                     <a class="button clientes-nuevo" href="{{ route('empleados.index') }}">Volver a empleados</a>
                 @else
-                    <a class="button button-outline" href="{{ route('empleados.papelera') }}">Papelera</a>
                     <a class="button clientes-nuevo" href="{{ route('empleados.create') }}">Nuevo empleado</a>
                 @endif
             </div>
@@ -39,8 +38,8 @@
             @foreach ($empleados as $empleado)
                 <li class="clientes-fila">
                     <div class="clientes-persona">
-                        <span class="clientes-inicial" aria-hidden="true">{{ \Illuminate\Support\Str::upper(\Illuminate\Support\Str::substr($empleado->nombre, 0, 1)) }}</span>
-                        <h2>{{ $empleado->nombre }}</h2>
+                        <x-retrato :persona="$empleado" />
+                        <h2>{{ $empleado->nombre }} <small class="referencia">{{ $empleado->referencia() }}</small></h2>
                     </div>
                     <dl class="clientes-contacto">
                         <div><dt>Cargo</dt><dd>{{ $empleado->cargo }}</dd></div>

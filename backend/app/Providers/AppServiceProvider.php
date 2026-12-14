@@ -26,7 +26,7 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Gate::before(fn (User $user) => $user->habilitado() ? null : false);
-        Gate::define('trabajo', fn (User $user) => $user->role !== UserRole::Cliente && $user->permisos() !== []);
+        Gate::define('trabajo', fn (User $user): bool => $user->role !== UserRole::Cliente);
         Gate::define('access-admin', fn (User $user): bool => $user->role === UserRole::Administrador);
         Gate::define('reservar-en-linea', fn (User $user): bool => $user->role === UserRole::Cliente);
         Gate::define('ver-agenda-interna', fn (User $user): bool => $user->role !== UserRole::Cliente && $user->permite('reservaciones:leer'));

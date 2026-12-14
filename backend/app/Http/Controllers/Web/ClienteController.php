@@ -29,8 +29,13 @@ class ClienteController extends Controller
     {
         $criterios = $request->criterios();
 
+        $clientes = $query->paginar($criterios, $papelera);
+        if (! $papelera) {
+            $clientes->getCollection()->load('usuario:id,created_at');
+        }
+
         return view('clientes.index', [
-            'clientes' => $query->paginar($criterios, $papelera),
+            'clientes' => $clientes,
             'criterios' => $criterios,
             'cantidades' => ListarClientesRequest::CANTIDADES,
             'papelera' => $papelera,
@@ -56,6 +61,19 @@ class ClienteController extends Controller
         Gate::authorize('view', $cliente);
 
         return view('clientes.show', compact('cliente'));
+    }
+
+    public function foto(Cliente $cliente)
+    {
+        Gate::authorize('view', $cliente);
+        $ruta = $cliente->usuario?->rutaFoto();
+        $disco = \Illuminate\Support\Facades\Storage::disk('local');
+        abort_unless($ruta && $disco->exists($ruta), 404);
+
+        return $disco->response($ruta, 'perfil', [
+            'Cache-Control' => 'private, no-store',
+            'X-Content-Type-Options' => 'nosniff',
+        ]);
     }
 
     public function edit(Cliente $cliente): View

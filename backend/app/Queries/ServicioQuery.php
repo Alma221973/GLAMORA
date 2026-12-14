@@ -20,6 +20,7 @@ class ServicioQuery
             $patron = '%'.strtr($busqueda, ['!' => '!!', '%' => '!%', '_' => '!_']).'%';
             $query->where(fn (Builder $filtro) => $filtro
                 ->whereRaw("nombre LIKE ? ESCAPE '!'", [$patron])
+                ->when(Servicio::idDeReferencia($busqueda), fn ($q, $id) => $q->orWhere('id', $id))
                 ->orWhereRaw("categoria LIKE ? ESCAPE '!'", [$patron]));
         }
 

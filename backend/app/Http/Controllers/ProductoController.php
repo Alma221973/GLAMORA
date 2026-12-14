@@ -44,17 +44,26 @@ class ProductoController extends Controller
             'estado' => 'nullable|in:activo,inactivo', 'disponibilidad' => 'nullable|in:disponible,agotado',
             'per_page' => 'nullable|in:10,20,50', 'page' => 'nullable|integer|min:1',
         ]);
+        $categorias = [];
+        if ($publico && ! $request->is('api/*')) {
+            unset($datos['per_page'], $datos['disponibilidad']);
+            $categorias = Producto::where('estado', 'activo')->distinct()->orderBy('categoria')->pluck('categoria');
+        }
+        if ($request->routeIs('comprar')) {
+            $datos = $request->validate(['producto' => 'required|integer|min:1']);
+        }
         $soloActivos = $publico || ! $request->user()->can('administrar', Venta::class);
-        $productos = Producto::query()->when($papelera, fn ($q) => $q->onlyTrashed())
+        $productos = Producto::query()->when($datos['producto'] ?? null, fn ($q, $id) => $q->whereKey($id))
+            ->when($papelera, fn ($q) => $q->onlyTrashed())
             ->when($soloActivos, fn ($q) => $q->where('estado', 'activo'))
-            ->when($datos['q'] ?? null, fn ($q, $texto) => $q->where(fn ($q) => $q->whereLike('nombre', '%'.$texto.'%')->orWhereLike('sku', '%'.$texto.'%')))
+            ->when($datos['q'] ?? null, fn ($q, $texto) => $q->where(fn ($q) => $q->whereLike('nombre', '%'.$texto.'%')->when(! $publico, fn ($q) => $q->orWhereLike('sku', '%'.$texto.'%')->when(Producto::idDeReferencia($texto), fn ($q, $id) => $q->orWhere('id', $id)))))
             ->when($datos['categoria'] ?? null, fn ($q, $categoria) => $q->where('categoria', $categoria))
             ->when(! $soloActivos ? ($datos['estado'] ?? null) : null, fn ($q, $estado) => $q->where('estado', $estado))
             ->when($datos['disponibilidad'] ?? null, fn ($q, $disp) => $q->whereColumn('existencia', $disp === 'disponible' ? '>' : '=', 'reservadas'))
             ->orderBy('nombre')->orderBy('id')->paginate($datos['per_page'] ?? 10)->appends($datos);
 
         return $request->is('api/*') ? response()->json($productos->through(fn ($p) => $this->datos($p, ! $soloActivos)))
-            : view('comercio.productos', compact('productos', 'publico', 'papelera'));
+            : view('comercio.productos', compact('productos', 'publico', 'papelera', 'categorias'));
     }
 
     public function create()

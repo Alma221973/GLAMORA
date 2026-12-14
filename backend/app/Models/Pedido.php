@@ -12,11 +12,31 @@ class Pedido extends ModelBase
 
     public const ESTADOS = ['pendiente_retiro', 'listo_retiro', 'recogido', 'cancelado'];
 
+    public const ETIQUETAS = [
+        'pendiente_retiro' => 'En preparación',
+        'listo_retiro' => 'Listo para recoger',
+        'recogido' => 'Entregado',
+        'cancelado' => 'Cancelado',
+    ];
+
     protected function casts(): array
     {
         return [
             'total' => 'decimal:2',
         ];
+    }
+
+    public function estadoEntrega(): string
+    {
+        if ($this->estado === 'recogido') {
+            return match ($this->venta?->estado) {
+                'finalizada' => 'Entregado y pagado',
+                'anulada' => 'Entregado · Venta anulada',
+                default => 'Entregado',
+            };
+        }
+
+        return self::ETIQUETAS[$this->estado];
     }
 
     public function cliente(): BelongsTo

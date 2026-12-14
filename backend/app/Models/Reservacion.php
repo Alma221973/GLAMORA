@@ -43,6 +43,11 @@ class Reservacion extends ModelBase
         return $this->belongsTo(Cliente::class, 'cliente_id');
     }
 
+    public function venta(): \Illuminate\Database\Eloquent\Relations\HasOne
+    {
+        return $this->hasOne(Venta::class, 'reservacion_id');
+    }
+
     public function detalles(): HasMany
     {
         return $this->hasMany(DetalleReservacion::class, 'reservacion_id');

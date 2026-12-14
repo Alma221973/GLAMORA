@@ -33,7 +33,7 @@ class NominaModuloTest extends TestCase
     {
         [$admin, $empleado, $periodo] = $this->recursos();
         $this->get('/admin/nominas')->assertOk()->assertSee('Nóminas');
-        $this->get('/admin/nominas/condiciones')->assertOk()->assertSee('Registrar vigencia');
+        $this->get('/admin/nominas/condiciones')->assertOk()->assertSee('Registrar condición salarial');
         $this->get('/admin/nominas/periodos')->assertOk()->assertSee('Abrir período');
         $this->get('/admin/nominas/crear')->assertOk()->assertSee('Base comisionable');
         $this->post('/admin/nominas', $this->datos($empleado, $periodo))->assertRedirect();

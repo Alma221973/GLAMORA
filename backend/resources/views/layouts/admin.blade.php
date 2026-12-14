@@ -5,12 +5,12 @@
 @section('shell')
     <header class="site-header admin-header">
         <div class="container header-row">
-            <a class="brand-lockup" href="{{ route('home') }}">
+            <a class="brand-lockup" href="{{ route(auth()->user()?->can('trabajo') ? 'trabajo' : 'home') }}">
                 <x-brand-leaves />
                 <span class="wordmark">GLAMORA<span>ADMINISTRACIÓN</span></span>
             </a>
             <div class="site-tools">
-                @auth<button class="button button-outline menu-toggle" type="button" hidden data-menu-toggle="gestion" aria-controls="gestion" aria-expanded="false">Menú</button>@endauth
+
                 <x-theme-toggle />
                 @auth<x-logout-form />@endauth
             </div>
@@ -18,19 +18,21 @@
     </header>
     <div class="admin-workspace container">
         @auth
+            <button class="button button-outline menu-toggle admin-plegar" type="button" hidden data-menu-toggle="gestion" aria-controls="gestion" aria-expanded="false"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M9 4v16m4-11 3 3-3 3"/></svg></button>
             <aside class="admin-sidebar" id="gestion" data-menu>
                 <nav aria-label="Gestión">
                     <section class="admin-nav-group" aria-label="Operaciones">
-                        <p>Operaciones</p>
-                        @can('access-admin')<x-admin-link :href="route('admin.dashboard')" :active="request()->routeIs('admin.dashboard')">Panel</x-admin-link>@endcan
+                        <h2>Operaciones</h2>
+                        @can('trabajo')<x-admin-link :href="route('trabajo')" :active="request()->routeIs('trabajo', 'admin.dashboard')">Mi trabajo</x-admin-link>@endcan
                         @can('ver-agenda-interna')<x-admin-link :href="route('reservaciones.index')" :active="request()->routeIs('reservaciones.*')">Reservaciones</x-admin-link>@endcan
                         @can('operar', \App\Models\Venta::class)
-                            <x-admin-link :href="route('comercio.pos')" :active="request()->routeIs('comercio.pos','comercio.ventas*')">Punto de venta</x-admin-link>
+                            <x-admin-link :href="route('comercio.pos')" :active="request()->routeIs('comercio.pos')">Punto de venta</x-admin-link>
+                            <x-admin-link :href="route('comercio.ventas')" :active="request()->routeIs('comercio.ventas*')">Ventas</x-admin-link>
                             <x-admin-link :href="route('comercio.pedidos')" :active="request()->routeIs('comercio.pedidos*')">Pedidos</x-admin-link>
                         @endcan
                     </section>
                     <section class="admin-nav-group" aria-label="Directorios">
-                        <p>Directorios</p>
+                        <h2>Directorios</h2>
                         @can('viewAny', \App\Models\Cliente::class)<x-admin-link :href="route('clientes.index')" :active="request()->routeIs('clientes.*')">Clientes</x-admin-link>@endcan
                         @can('viewAny', \App\Models\Empleado::class)<x-admin-link :href="route('empleados.index')" :active="request()->routeIs('empleados.*')">Empleados</x-admin-link>@endcan
                         @can('viewAny', \App\Models\Servicio::class)<x-admin-link :href="route('servicios.index')" :active="request()->routeIs('servicios.*')">Servicios</x-admin-link>@endcan
@@ -41,7 +43,7 @@
                     @endif
                     @can('access-admin')
                         <section class="admin-nav-group" aria-label="Administración">
-                            <p>Administración</p>
+                            <h2>Administración</h2>
                             <x-admin-link :href="route('acceso.usuarios')" :active="request()->routeIs('acceso.*')">Usuarios, roles y permisos</x-admin-link>
                             <x-admin-link :href="route('fidelidad.historial')" :active="request()->routeIs('fidelidad.historial','fidelidad.moderar')">Fidelidad</x-admin-link>
                             <x-admin-link :href="route('nominas.index')" :active="request()->routeIs('nominas.*')">Nóminas</x-admin-link>

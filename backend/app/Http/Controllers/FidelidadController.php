@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Actions\GestionarFidelidad;
 use App\Actions\GestionarValoracion;
 use App\Models\Cliente;
+use App\Models\Servicio;
 use App\Models\DetalleReservacion;
 use App\Models\MovimientoFidelidad;
 use App\Models\UsoBeneficioCumpleanos;
@@ -27,17 +28,13 @@ class FidelidadController extends Controller
         $cumpleanos = $this->fidelidad->cumpleanos($cliente);
         $beneficios = config('fidelidad.beneficios');
         $movimientos = MovimientoFidelidad::where('cliente_id', $cliente->id)->latest('id')->paginate(10, pageName: 'movimientos');
-        $valoraciones = ValoracionServicio::whereHas('reservacion', fn ($q) => $q->where('cliente_id', $cliente->id))
-            ->with('servicio')->latest('id')->paginate(10, pageName: 'valoraciones');
-        $elegibles = DetalleReservacion::whereHas('reservacion', fn ($q) => $q->where('cliente_id', $cliente->id)->where('estado', 'completada'))
-            ->whereNotExists(function ($q) {
-                $q->selectRaw('1')->from('valoraciones_servicio')->whereColumn('reservacion_id', 'detalles_reservacion.reservacion_id')
-                    ->whereColumn('servicio_id', 'detalles_reservacion.servicio_id');
-            })
-            ->select('reservacion_id', 'servicio_id')->distinct()->with('servicio')->orderByDesc('reservacion_id')->orderBy('servicio_id')
-            ->paginate(10, pageName: 'elegibles');
-
         if ($request->is('api/*')) {
+            $valoraciones = ValoracionServicio::whereHas('reservacion', fn ($q) => $q->where('cliente_id', $cliente->id))
+                ->with('servicio')->latest('id')->paginate(10, pageName: 'valoraciones');
+            $elegibles = DetalleReservacion::whereHas('reservacion', fn ($q) => $q->where('cliente_id', $cliente->id)->where('estado', 'completada'))
+                ->porValorar()
+                ->select('reservacion_id', 'servicio_id')->distinct()->with('servicio')->orderByDesc('reservacion_id')->orderBy('servicio_id')
+                ->paginate(10, pageName: 'elegibles');
             return response()->json([
                 'saldo' => $saldo, 'cumpleanos' => $cumpleanos, 'beneficios' => $beneficios,
                 'movimientos' => $movimientos->through(fn ($m) => $m->only(['id', 'tipo', 'puntos', 'beneficio_nombre', 'created_at'])),
@@ -46,7 +43,10 @@ class FidelidadController extends Controller
             ]);
         }
 
-        return response()->view('fidelidad.tarjeta', compact('cliente', 'saldo', 'cumpleanos', 'beneficios', 'movimientos', 'valoraciones', 'elegibles'));
+        $fotos = \App\Models\Servicio::where('estado', 'activo')
+            ->whereIn('nombre', array_column($beneficios, 'nombre'))->get()->keyBy('nombre');
+
+        return response()->view('fidelidad.tarjeta', compact('cliente', 'saldo', 'cumpleanos', 'beneficios', 'movimientos', 'fotos'));
     }
 
     public function valorar(Request $request)
@@ -57,7 +57,7 @@ class FidelidadController extends Controller
             'estrellas' => 'required|integer|between:1,5', 'comentario' => 'nullable|string|max:500',
         ], ['estrellas.between' => 'Selecciona de 1 a 5 estrellas.', 'comentario.max' => 'El comentario admite hasta 500 caracteres.']);
 
-        return $this->escribir($request, fn () => $this->datosValoracion($this->valoraciones->crear($cliente, $datos)), 'Valoración enviada a revisión.', 201);
+        return $this->escribir($request, fn () => $this->datosValoracion($this->valoraciones->crear($cliente, $datos)), '¡Gracias por compartir tu experiencia!', 201);
     }
 
     public function moderar(Request $request, ValoracionServicio $valoracion)
@@ -86,7 +86,7 @@ class FidelidadController extends Controller
         return $request->is('api/*')
             ? response()->json(['saldo_disponible' => $saldo['disponible'], 'cumpleanos' => $cumpleanos, 'beneficios' => $beneficios,
                 'elegible' => $elegible, 'canje' => $canje?->only(['beneficio_nombre', 'puntos']), 'uso_cumpleanos' => $uso?->only(['beneficio_nombre', 'estado'])])
-            : response()->view('fidelidad.caja', compact('venta', 'saldo', 'cumpleanos', 'beneficios', 'canje', 'uso', 'elegible'));
+            : response()->view('fidelidad.caja', compact('cliente', 'venta', 'saldo', 'cumpleanos', 'beneficios', 'canje', 'uso', 'elegible'));
     }
 
     public function beneficio(Request $request, Venta $venta, string $accion)
@@ -118,6 +118,7 @@ class FidelidadController extends Controller
         Gate::authorize('administrar', ValoracionServicio::class);
         $datos = $request->validate([
             'q' => 'nullable|string|max:100', 'filtro' => ['nullable', Rule::in($this->filtros($seccion))],
+            'fecha' => 'nullable|date_format:Y-m-d',
             'desde' => 'nullable|date_format:Y-m-d',
             'hasta' => ['nullable', 'date_format:Y-m-d', Rule::when($request->filled('desde'), 'after_or_equal:desde')],
             'per_page' => 'nullable|in:10,20,50', 'page' => 'nullable|integer|min:1',
@@ -130,6 +131,27 @@ class FidelidadController extends Controller
                 ->when($datos['servicio_id'] ?? null, fn ($q, $id) => $q->where('servicio_id', $id)),
             default => abort(404),
         };
+        if (! $request->is('api/*')) {
+            $consulta->with($seccion === 'valoraciones' ? 'reservacion.cliente.usuario' : 'cliente.usuario');
+            if ($seccion !== 'valoraciones') {
+                $consulta->with('venta');
+            }
+            if ($seccion === 'movimientos') {
+                $consulta->with('venta.detalles')->addSelect([
+                    'puntos_anteriores' => MovimientoFidelidad::withTrashed()
+                        ->from('movimientos_fidelidad as anteriores')
+                        ->selectRaw('COALESCE(SUM(anteriores.puntos), 0)')
+                        ->whereColumn('anteriores.cliente_id', 'movimientos_fidelidad.cliente_id')
+                        ->whereColumn('anteriores.id', '<', 'movimientos_fidelidad.id'),
+                ]);
+            }
+        }
+
+        if ($fecha = $datos['fecha'] ?? null) {
+            $dia = CarbonImmutable::parse($fecha, 'America/Tegucigalpa');
+            $consulta->where('created_at', '>=', $dia->utc())->where('created_at', '<', $dia->addDay()->utc());
+        }
+
         $registros = $consulta->when($datos['q'] ?? null, fn ($q, $texto) => $q->whereHas(
             $seccion === 'valoraciones' ? 'reservacion.cliente' : 'cliente', fn ($q) => $q->whereLike('nombre', '%'.$texto.'%')))
             ->when($datos['filtro'] ?? null, fn ($q, $estado) => $q->where($seccion === 'movimientos' ? 'tipo' : 'estado', $estado))
@@ -144,7 +166,12 @@ class FidelidadController extends Controller
                 + ['cliente' => ($seccion === 'valoraciones' ? $r->reservacion?->cliente : $r->cliente)?->nombre]));
         }
 
-        return response()->view('fidelidad.historial', compact('registros', 'filtros', 'seccion'));
+        $servicios = $seccion === 'valoraciones'
+            ? Servicio::withTrashed()->whereIn('id', ValoracionServicio::select('servicio_id'))
+                ->orderBy('nombre')->get(['id', 'nombre', 'categoria'])
+            : collect();
+
+        return response()->view('fidelidad.historial', compact('registros', 'filtros', 'seccion', 'servicios'));
     }
 
     private function filtros(string $seccion): array

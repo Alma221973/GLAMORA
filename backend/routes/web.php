@@ -9,8 +9,20 @@ use App\Http\Controllers\Web\EmpleadoController;
 use App\Http\Controllers\Web\ServicioController;
 use Illuminate\Support\Facades\Route;
 
-Route::view('/', 'home')->name('home');
-Route::get('/cotizador', \App\Http\Controllers\CotizadorController::class)->name('cotizador');
+Route::get('/', fn () => match (true) {
+    auth()->user()?->can('reservar-en-linea') === true => to_route('cuenta'),
+    auth()->user()?->can('trabajo') === true => to_route('trabajo'),
+    default => view('home'),
+})->name('home');
+Route::middleware(['auth', 'can:reservar-en-linea'])->group(function () {
+    Route::get('/cotizador', \App\Http\Controllers\CotizadorController::class)->name('cotizador');
+    Route::post('/cotizador', \App\Http\Controllers\CotizadorController::class)->name('cotizador.guardar');
+    Route::get('/comprar', [\App\Http\Controllers\ProductoController::class, 'catalogo'])->name('comprar');
+    Route::get('/mi-cuenta', [ReservacionController::class, 'cuenta'])->middleware('cache.headers:private;no_store')->name('cuenta');
+    Route::get('/mi-perfil', [ReservacionController::class, 'cuenta'])->middleware('cache.headers:private;no_store')->name('perfil');
+    Route::get('/mi-perfil/foto', [AuthenticatedSessionController::class, 'foto'])->name('perfil.foto');
+    Route::put('/mi-perfil', [AuthenticatedSessionController::class, 'perfil'])->name('perfil.actualizar');
+});
 require __DIR__.'/comercio-web.php';
 require __DIR__.'/fidelidad-web.php';
 
@@ -44,7 +56,8 @@ Route::middleware('auth')->group(function () {
             Route::get('roles', 'roles')->name('roles');
             Route::get('roles/crear', 'rol')->name('roles.crear');
             Route::post('roles', 'guardarRol')->name('roles.guardar');
-            Route::get('roles/{rol}', 'rol')->name('roles.editar');
+            Route::get('roles/{rol}', 'consultarRol')->name('roles.show');
+            Route::get('roles/{rol}/editar', 'rol')->name('roles.editar');
             Route::put('roles/{rol}', 'guardarRol')->name('roles.actualizar');
             Route::delete('roles/{rol}', 'eliminar')->name('roles.eliminar');
             Route::get('historial', 'historial')->name('historial');
@@ -60,7 +73,9 @@ Route::middleware('auth')->group(function () {
         Route::post('/mis-reservaciones/{id}/cancelar', [ReservacionController::class, 'accion'])->whereNumber('id')->defaults('accion', 'cancelar')->name('reservaciones.mias.cancelar');
     });
     Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])->name('logout');
-    Route::view('/admin', 'admin.dashboard')->middleware('can:access-admin')->name('admin.dashboard');
+    Route::get('/admin', \App\Http\Controllers\Web\PanelController::class)->middleware('can:access-admin')->name('admin.dashboard');
+    Route::get('/mi-trabajo', \App\Http\Controllers\Web\PanelController::class)
+        ->middleware(['can:trabajo', 'cache.headers:private;no_store'])->name('trabajo');
     Route::prefix('admin')->group(function () {
         Route::patch('clientes/{cliente}/vincular-reservaciones', [ReservacionController::class, 'vincularCliente'])
             ->whereNumber('cliente')->name('reservaciones.vincular-cliente');
@@ -88,6 +103,7 @@ Route::middleware('auth')->group(function () {
         Route::get('clientes/papelera', [ClienteController::class, 'papelera'])->name('clientes.papelera');
         Route::post('clientes/{cliente}/restaurar', [ClienteController::class, 'restaurar'])
             ->whereNumber('cliente')->name('clientes.restaurar');
+        Route::get('clientes/{cliente}/foto', [ClienteController::class, 'foto'])->name('clientes.foto');
         Route::resource('clientes', ClienteController::class)->parameters(['clientes' => 'cliente']);
         Route::get('empleados/papelera', [EmpleadoController::class, 'papelera'])->name('empleados.papelera');
         Route::post('empleados/{empleado}/restaurar', [EmpleadoController::class, 'restaurar'])

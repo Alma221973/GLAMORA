@@ -22,20 +22,21 @@ class AccesoController extends Controller
             'q' => 'nullable|string|max:120', 'rol_id' => 'nullable|integer|min:1',
             'activo' => 'nullable|boolean', 'page' => 'nullable|integer|min:1',
         ], ['integer' => 'Selecciona un valor válido.', 'boolean' => 'Selecciona un estado válido.']);
-        $usuarios = User::with('rol')->when($filtros['q'] ?? null, fn ($query, $texto) =>
+        $usuarios = User::with('rol')->where('role', '!=', 'cliente')->when($filtros['q'] ?? null, fn ($query, $texto) =>
             $query->where(fn ($q) => $q->whereLike('name', "%$texto%")->orWhereLike('email', "%$texto%")))
             ->when($filtros['rol_id'] ?? null, fn ($query, $rol) => $query->where('rol_id', $rol))
             ->when(isset($filtros['activo']), fn ($query) => $query->where('activo', $filtros['activo']))
             ->orderBy('name')->orderBy('id')->paginate(10)->withQueryString();
 
-        return view('acceso.usuarios', ['usuarios' => $usuarios, 'roles' => Rol::orderBy('nombre')->get()]);
+        return view('acceso.usuarios', ['usuarios' => $usuarios, 'roles' => Rol::where('nombre', '!=', 'cliente')->orderBy('nombre')->get()]);
     }
 
     public function usuario(?User $usuario = null)
     {
         return view('acceso.usuario', [
             'usuario' => $usuario ?? new User,
-            'roles' => Rol::where('activo', true)->orWhere('id', $usuario?->rol_id)->orderBy('nombre')->get(),
+            'roles' => Rol::where(fn ($roles) => $roles->where('activo', true)->where('nombre', '!=', 'cliente'))
+                ->orWhere('id', $usuario?->rol_id)->orderBy('nombre')->get(),
         ]);
     }
 
@@ -58,6 +59,9 @@ class AccesoController extends Controller
             $rol = Rol::lockForUpdate()->findOrFail($datos['rol_id']);
             $cuenta = $usuario ? User::lockForUpdate()->findOrFail($usuario->id) : new User;
             $antes = $cuenta->exists ? $cuenta->only('rol_id', 'activo') : [];
+            if ($rol->es_sistema && $rol->nombre === 'cliente' && $cuenta->rol_id !== $rol->id) {
+                throw ValidationException::withMessages(['rol_id' => 'Crea el acceso de la clienta desde su ficha en Clientes.']);
+            }
             if (! $rol->activo && $cuenta->rol_id !== $rol->id) {
                 throw ValidationException::withMessages(['rol_id' => 'El rol está inactivo.']);
             }
@@ -102,9 +106,22 @@ class AccesoController extends Controller
         return view('acceso.roles', ['roles' => Rol::withCount('usuarios')->orderByDesc('es_sistema')->orderBy('nombre')->get()]);
     }
 
+    public function consultarRol(Rol $rol)
+    {
+        if (! $rol->es_sistema) {
+            return to_route('acceso.roles.editar', $rol);
+        }
+
+        return view('acceso.rol', ['rol' => $rol->loadCount('usuarios'), 'consulta' => true]);
+    }
+
     public function rol(?Rol $rol = null)
     {
-        return view('acceso.rol', ['rol' => $rol ?? new Rol, 'seleccion' => $rol?->seleccion() ?? []]);
+        if ($rol?->es_sistema) {
+            return to_route('acceso.roles.show', $rol);
+        }
+
+        return view('acceso.rol', ['rol' => $rol?->loadCount('usuarios') ?? new Rol, 'seleccion' => $rol?->seleccion() ?? []]);
     }
 
     public function guardarRol(Request $request, ?Rol $rol = null)
@@ -144,7 +161,8 @@ class AccesoController extends Controller
             $this->auditar($rol ? 'rol.editado' : 'rol.creado', $actual, $antes, $despues);
         }, 3);
 
-        return to_route('acceso.roles')->with('exito', 'Rol guardado.');
+        return to_route('acceso.roles')
+            ->with('exito', 'Rol guardado.');
     }
 
     public function eliminar(Rol $rol)
@@ -165,7 +183,14 @@ class AccesoController extends Controller
 
     public function historial()
     {
-        return view('acceso.historial', ['eventos' => AuditoriaAcceso::orderByDesc('id')->paginate(15)]);
+        $eventos = AuditoriaAcceso::query()
+            ->leftJoin('users as actor', 'actor.id', '=', 'auditorias_acceso.administrador_id')
+            ->leftJoin('users as cuenta', 'cuenta.id', '=', 'auditorias_acceso.usuario_id')
+            ->leftJoin('roles', 'roles.id', '=', 'auditorias_acceso.rol_id')
+            ->select('auditorias_acceso.*', 'actor.name as responsable', 'cuenta.name as afectado', 'roles.nombre as rol_actual')
+            ->orderByDesc('auditorias_acceso.id')->paginate(15);
+
+        return view('acceso.historial', compact('eventos'));
     }
 
     private function bloquearAdministracion(): Rol

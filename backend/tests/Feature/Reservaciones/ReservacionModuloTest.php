@@ -50,7 +50,7 @@ class ReservacionModuloTest extends TestCase
         $cita = Reservacion::sole();
         $this->assertSame($admin->id, $cita->created_by);
         $this->assertSame('2030-01-07 15:00:00', $cita->inicio_at->toDateTimeString());
-        $this->get('/admin/reservaciones?q='.$cita->id.'&estado=pendiente')->assertOk()->assertSee('Cita #'.$cita->id);
+        $this->get('/admin/reservaciones?q='.$cita->id.'&estado=pendiente')->assertOk()->assertSee('Cita '.$cita->referencia());
         $this->get('/admin/reservaciones/calendario?vista=semana&fecha=2030-01-07')->assertOk()->assertSee($servicio->nombre);
         $this->get('/admin/reservaciones/calendario?vista=dia&fecha=2030-01-07&empleado_id='.$empleado->id)
             ->assertOk()->assertSee($servicio->nombre)->assertSee('09:00')->assertDontSee('15:00');
@@ -63,7 +63,7 @@ class ReservacionModuloTest extends TestCase
         $this->post('/admin/reservaciones/'.$cita->id.'/cancelar')->assertRedirect('/admin/reservaciones');
         $this->delete('/admin/reservaciones/'.$cita->id)->assertRedirect('/admin/reservaciones');
         $this->assertSoftDeleted($cita);
-        $this->get('/admin/reservaciones/papelera')->assertOk()->assertSee('Cita #'.$cita->id);
+        $this->get('/admin/reservaciones/papelera')->assertOk()->assertSee('Cita '.$cita->referencia());
         $this->post('/admin/reservaciones/'.$cita->id.'/restaurar')->assertRedirect('/admin/reservaciones');
         $this->assertSame('cancelada', $cita->fresh()->estado);
         $this->assertNull($cita->fresh()->deleted_by);
@@ -117,7 +117,15 @@ class ReservacionModuloTest extends TestCase
         $this->assertSame($usuario->id, $cita->created_by);
         $this->assertSame($usuario->id, $cita->cliente->user_id);
         $this->assertNotEquals($cliente->id, $cita->cliente_id);
-        $this->get('/mis-reservaciones')->assertOk()->assertSee('Cita #'.$cita->id);
+        $this->get('/mis-reservaciones')->assertOk()->assertSee('Mi cita')->assertDontSee($cita->referencia());
+        $this->get('/mis-reservaciones')->assertSee('Próximas citas')->assertSee('Buscar')
+            ->assertDontSee('Por página')->assertDontSee('Origen')->assertDontSee('Número de cita');
+        foreach ([$servicio->nombre, $empleado->nombre] as $texto) {
+            $this->get('/mis-reservaciones?'.http_build_query(['q' => $texto]))
+                ->assertOk()->assertSee($servicio->nombre)->assertSee($empleado->nombre);
+        }
+        $this->get('/mis-reservaciones?vista=historial')->assertDontSee('Mi cita');
+        $this->get('/mis-reservaciones?vista=todas&q=sincoincidencias')->assertSee('No encontramos coincidencias');
         $otro = User::factory()->create(['role' => UserRole::Cliente]);
         $this->actingAs($otro)->get('/mis-reservaciones/'.$cita->id)->assertForbidden();
         $this->actingAs($trabajador)->get('/admin/reservaciones/'.$cita->id)->assertOk()->assertDontSee($usuario->name);
@@ -134,7 +142,7 @@ class ReservacionModuloTest extends TestCase
         $this->configurar($empleado, $servicio);
         Auth::forgetGuards();
         $consulta = '?'.http_build_query(['servicios' => [$servicio->id]]);
-        $this->get('/cotizador'.$consulta)->assertOk()->assertSee($servicio->nombre);
+        $this->get('/cotizador'.$consulta)->assertRedirect('/login');
         $this->get('/reservar'.$consulta)->assertRedirect('/login');
         $clave = Str::random(24);
         $this->post('/registro', [
@@ -147,7 +155,14 @@ class ReservacionModuloTest extends TestCase
         $this->post('/reservar', $datos)->assertRedirect('/mis-reservaciones');
         $cita = Reservacion::sole();
         $this->assertSame(Auth::id(), $cita->cliente->user_id);
+        $this->get('/mi-cuenta')->assertOk()->assertSee('Tu próxima cita');
+        $this->get('/mi-perfil')->assertOk()->assertDontSee('Tu próxima cita')->assertSee('Datos personales');
+        $this->get('/mis-reservaciones/'.$cita->id)->assertOk()->assertSee('Servicios de tu cita')
+            ->assertSee('Pendiente de confirmación')->assertSee($servicio->nombre)->assertDontSee($cita->referencia());
         $this->post('/mis-reservaciones/'.$cita->id.'/cancelar')->assertRedirect();
+        $this->get('/mis-reservaciones?vista=historial')->assertSee($servicio->nombre)->assertDontSee('Canceladas');
+        $this->get('/mi-cuenta')->assertDontSee('Tu próxima cita');
+        $this->get('/mis-reservaciones')->assertDontSee('Mi cita');
         $this->assertSame('cancelada', $cita->fresh()->estado);
     }
 

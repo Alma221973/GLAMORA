@@ -11,6 +11,7 @@ use App\Models\Cliente;
 use App\Models\Empleado;
 use App\Models\Reservacion;
 use App\Models\Servicio;
+use App\Rules\ClaveNueva;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -29,6 +30,9 @@ class ReservacionController extends Controller
         if ($papelera) {
             Gate::authorize('administrar', Reservacion::class);
         }
+        if ($request->routeIs('reservaciones.mias')) {
+            return $this->misCitas($request);
+        }
         $filtros = $request->validate([
             'q' => 'nullable|string|max:100', 'estado' => ['nullable', Rule::in(Reservacion::ESTADOS)],
             'origen' => 'nullable|in:presencial,en_linea', 'empleado_id' => 'nullable|integer|min:1',
@@ -41,7 +45,14 @@ class ReservacionController extends Controller
 
         $citas = $this->consulta($request, $papelera)
             ->when($filtros['q'] ?? null, fn ($q, $texto) => $q->where(function ($q) use ($texto, $usuario) {
-                $q->where('id', ctype_digit($texto) ? $texto : 0);
+                if ($usuario->role !== UserRole::Empleado && ($clienteId = Cliente::idDeReferencia($texto))) {
+                    return $q->where('cliente_id', $clienteId);
+                }
+                $numero = preg_replace('/^RES-/i', '', $texto);
+                $q->where('id', ctype_digit($numero) ? $numero : 0)
+                    ->orWhereHas('detalles', fn ($d) => $d
+                        ->when($usuario->role === UserRole::Empleado, fn ($d) => $d->whereHas('empleado', fn ($e) => $e->where('user_id', $usuario->id)))
+                        ->whereHas('servicio', fn ($s) => $s->whereLike('nombre', '%'.$texto.'%')));
                 if ($usuario->role !== UserRole::Empleado) {
                     $q->orWhereHas('cliente', fn ($q) => $q->whereLike('nombre', '%'.$texto.'%'));
                 }
@@ -56,6 +67,92 @@ class ReservacionController extends Controller
 
         return $request->is('api/*') ? ReservacionResource::collection($citas)
             : view('reservaciones.index', compact('citas', 'papelera') + ['personal' => $this->personal()]);
+    }
+
+    public function cuenta(Request $request)
+    {
+        $conFoto = \Illuminate\Support\Facades\Storage::disk('local')->exists($request->user()->rutaFoto());
+        if ($request->routeIs('perfil')) {
+            $telefono = Cliente::where('user_id', $request->user()->id)->value('telefono');
+
+            return view('auth.perfil', compact('telefono', 'conFoto'));
+        }
+
+        // Una sola entrega de muestras en la sesión local, sin reemplazar la bolsa.
+        if (app()->isLocal()) {
+            $clave = 'muestras.carrito.'.$request->user()->id;
+            $muestras = \Illuminate\Support\Facades\Cache::store('file')->pull($clave, []);
+            if ($muestras) {
+                $bolsa = $request->session()->get('carrito_glamora', []);
+                $ids = \App\Models\Producto::whereKey($muestras)->where('estado', 'activo')
+                    ->whereColumn('existencia', '>', 'reservadas')->pluck('id')->all();
+                $request->session()->put('carrito_glamora', array_slice($bolsa + array_fill_keys($ids, 1), 0, 20, true));
+            }
+        }
+
+        $proximas = Reservacion::whereHas('cliente', fn ($q) => $q->where('user_id', $request->user()->id))
+            ->whereIn('estado', ['pendiente', 'confirmada'])
+            ->where('inicio_at', '>=', now('UTC'))->orderBy('inicio_at')->orderBy('id');
+        $cantidad = $proximas->count();
+        $proxima = $proximas->first();
+        $porValorar = $this->pendientes($request);
+        $cliente = Cliente::where('user_id', $request->user()->id)->first();
+        $listos = $cliente ? \App\Models\Pedido::where('cliente_id', $cliente->id)->where('estado', 'listo_retiro')->count() : 0;
+        $puntos = $cliente ? app(\App\Actions\GestionarFidelidad::class)->saldo($cliente)['disponible'] : 0;
+
+        return view('auth.cuenta', compact('proxima', 'conFoto', 'cantidad', 'porValorar', 'listos', 'puntos'));
+    }
+
+    private function pendientes(Request $request): int
+    {
+        $servicios = \App\Models\DetalleReservacion::porValorar()
+            ->whereHas('reservacion', fn ($q) => $q->where('estado', 'completada')
+                ->whereHas('cliente', fn ($c) => $c->where('user_id', $request->user()->id)))
+            ->select('reservacion_id', 'servicio_id')->distinct();
+
+        return \Illuminate\Support\Facades\DB::query()->fromSub($servicios, 'pendientes')->count();
+    }
+
+    private function misCitas(Request $request)
+    {
+        $filtros = $request->validate([
+            'q' => 'nullable|string|max:100',
+            'vista' => 'nullable|in:proximas,valorar,historial,canceladas,todas',
+            'page' => 'nullable|integer|min:1',
+        ], ['q.max' => 'Busca con un máximo de 100 caracteres.', 'vista.in' => 'Selecciona una sección válida.']);
+        $vista = $filtros['vista'] ?? 'proximas';
+        if ($vista === 'canceladas') {
+            $vista = 'historial';
+        }
+        $ahora = now('UTC');
+        $consulta = $this->consulta($request);
+        if (filled($filtros['q'] ?? null)) {
+            $patron = '%'.$filtros['q'].'%';
+            $consulta->where(fn ($q) => $q
+                ->whereHas('detalles.servicio', fn ($s) => $s->whereLike('nombre', $patron))
+                ->orWhereHas('detalles.empleado', fn ($e) => $e->whereLike('nombre', $patron)));
+        }
+        $otras = $vista === 'historial' ? (clone $consulta)->whereIn('estado', ['cancelada', 'no_asistio'])
+            ->latest('inicio_at')->paginate(10, pageName: 'otras')->withQueryString() : null;
+        match ($vista) {
+            'proximas' => $consulta->whereIn('estado', ['pendiente', 'confirmada'])->where('fin_at', '>', $ahora),
+            'valorar' => $consulta->where('estado', 'completada')->whereHas('detalles', fn ($q) => $q->porValorar()),
+            'historial' => $consulta->where('estado', 'completada'),
+            default => null,
+        };
+        $orden = $vista === 'proximas' ? 'asc' : 'desc';
+        $citas = $consulta->with('venta:id,reservacion_id,cliente_id,estado')->orderBy('inicio_at', $orden)->orderBy('id', $orden)
+            ->paginate(10)->appends($filtros);
+
+        if ($vista === 'valorar' && $citas->currentPage() > $citas->lastPage()) {
+            return redirect($citas->url($citas->lastPage()))->with('exito', session('exito'));
+        }
+
+        $opiniones = \App\Models\ValoracionServicio::withTrashed()
+            ->whereIn('reservacion_id', $citas->pluck('id'))
+            ->get()->keyBy(fn ($v) => $v->reservacion_id.':'.$v->servicio_id);
+
+        return view('reservaciones.index', compact('citas', 'vista', 'opiniones', 'otras') + ['papelera' => false]);
     }
 
     public function papelera(Request $request)
@@ -188,6 +285,17 @@ class ReservacionController extends Controller
     {
         Gate::authorize('operar', Reservacion::class);
         abort_unless($request->user()->role !== null, 403);
+        if (! $request->is('api/*') && $request->input('crear_acceso') === '1') {
+            Gate::authorize('update', $cliente);
+            $datos = $request->validate([
+                'correo' => ['required', 'email', 'max:254'],
+                'password' => ['required', 'string', new ClaveNueva, 'confirmed'],
+                'titularidad_confirmada' => 'accepted',
+            ]);
+            $this->gestionar->crearAccesoCliente($cliente->id, mb_strtolower($datos['correo']), $datos['password']);
+
+            return back()->with('exito', 'Acceso en línea creado y vinculado.');
+        }
         $datos = $request->validate(['correo' => 'required|email|max:254', 'titularidad_confirmada' => 'accepted'], [
             'correo.required' => 'Ingresa el correo de inicio de sesión del cliente.',
             'correo.email' => 'Ingresa un correo válido.',
@@ -217,7 +325,7 @@ class ReservacionController extends Controller
             ->orderBy('orden');
 
         return Reservacion::query()->when($papelera, fn ($q) => $q->onlyTrashed())
-            ->with(['detalles' => $detalles, 'cliente' => fn ($q) => $q->withTrashed()])
+            ->with(['detalles' => $detalles, 'cliente' => fn ($q) => $q->withTrashed()->with('usuario')])
             ->when($usuario->role === UserRole::Cliente, fn ($q) => $q->whereHas('cliente', fn ($q) => $q->where('user_id', $usuario->id)))
             ->when($usuario->role === UserRole::Empleado,
                 fn ($q) => $q->whereHas('detalles.empleado', fn ($q) => $q->where('user_id', $usuario->id)));
@@ -226,15 +334,25 @@ class ReservacionController extends Controller
     private function formulario(Request $request, ?Reservacion $cita = null)
     {
         $enLinea = $request->user()->role === UserRole::Cliente;
-        $clientes = $enLinea || $cita ? collect() : Cliente::orderBy('nombre')->get(['id', 'nombre']);
+        $campos = $request->user()->can('viewAny', Cliente::class) ? ['id', 'nombre', 'telefono', 'user_id'] : ['id', 'nombre'];
+        $clientes = $enLinea || $cita ? collect() : Cliente::with('usuario')->orderBy('nombre')->get($campos);
         $empleados = $this->profesionales();
         $clave = (string) Str::uuid();
         $requiereTelefono = $enLinea && ! Cliente::where('user_id', $request->user()->id)->exists();
 
         $cotizados = collect();
         $sinProfesional = collect();
+        if ($enLinea && ! $cita && ! $request->has('servicios') && $request->session()->has('cotizacion')) {
+            $ids = $request->session()->get('cotizacion');
+            $activos = \App\Models\Servicio::where('estado', 'activo')->whereKey($ids)->pluck('id')->all();
+            if (count($activos) !== count($ids)) {
+                return to_route('cotizador')->with('error', 'Un servicio ya no está disponible. Revisa tu selección.');
+            }
+            $request->merge(['servicios' => $ids]);
+        }
         if ($enLinea && ! $cita && $request->has('servicios')) {
             $seleccion = collect(app(\App\Actions\CotizarServicios::class)->calcular($request)['servicios']);
+            $request->session()->put('cotizacion', $seleccion->pluck('id')->all());
             $disponibles = $empleados->flatMap(fn ($empleado) => $empleado->servicios->modelKeys());
             [$cotizados, $sinProfesional] = $seleccion->partition(fn ($servicio) => $disponibles->contains($servicio['id']));
         }
@@ -263,6 +381,9 @@ class ReservacionController extends Controller
                 ->response()->setStatusCode($codigo) : response()->noContent();
         }
 
+        if ($codigo === 201 && $request->user()->role === UserRole::Cliente) {
+            $request->session()->forget('cotizacion');
+        }
         $ruta = $request->user()->role === UserRole::Cliente ? 'reservaciones.mias' : 'reservaciones.index';
 
         return redirect()->route($ruta)->with('exito', 'La reservación se actualizó correctamente.');

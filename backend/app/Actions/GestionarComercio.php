@@ -83,6 +83,9 @@ class GestionarComercio
             if (! in_array($pedido->estado, ['pendiente_retiro', 'listo_retiro'], true)) {
                 $this->conflicto('El pedido ya se cerró.');
             }
+            if ($pedido->estado === 'listo_retiro') {
+                $this->conflicto('El pedido está listo para retirar y ya no se puede cancelar.');
+            }
             if ($estado === 'cancelado') {
                 $lineas = $pedido->detalles()->get();
                 $productos = $this->inventario->bloquear($lineas->pluck('producto_id')->all());
@@ -124,6 +127,13 @@ class GestionarComercio
             if ($cita && ($cita->estado !== 'completada' || ($cliente && $cliente->id !== $cita->cliente_id)
                 || Venta::withTrashed()->where('reservacion_id', $cita->id)->when($venta->exists, fn ($q) => $q->whereKeyNot($venta->id))->lockForUpdate()->first())) {
                 $this->conflicto('La cita debe estar completada, pertenecer al cliente y no tener otra venta.');
+            }
+
+            if ($cita) {
+                $servicios = collect($datos['items'] ?? [])->where('tipo', 'servicio')->pluck('id');
+                if ($servicios->isNotEmpty() && $cita->detalles()->whereIn('servicio_id', $servicios)->exists()) {
+                    $this->conflicto('Quita los servicios que ya están incluidos en la cita.');
+                }
             }
 
             $lineas = $this->lineasVenta($datos['items'] ?? [], $cita, $venta->exists ? $venta : null);
@@ -196,12 +206,17 @@ class GestionarComercio
                 }
                 $this->conflicto('La venta ya se cerró o se cobró con otra solicitud.');
             }
-            if ($pedido && ! in_array($pedido->estado, ['pendiente_retiro', 'listo_retiro'], true)) {
-                $this->conflicto('El pedido ya no está disponible para cobro.');
+            if ($pedido && $pedido->estado !== 'listo_retiro') {
+                $this->conflicto($pedido->estado === 'pendiente_retiro'
+                    ? 'Marca el pedido como listo para recoger antes de cobrar.'
+                    : 'El pedido ya no está disponible para cobro.');
+            }
+            if (count($cobros) !== 1) {
+                $this->conflicto('Selecciona un solo método de pago.');
             }
             $total = $pedido?->total ?? $venta->total;
             if (array_sum(array_map(fn ($cobro) => self::centavos($cobro['monto']), $cobros)) !== self::centavos($total)) {
-                $this->conflicto('La suma de los cobros debe coincidir con el total.');
+                $this->conflicto('El cobro debe coincidir con el total.');
             }
 
             $lineas = $pedido ? $pedido->detalles()->get() : $venta->detalles()->get();
@@ -274,12 +289,22 @@ class GestionarComercio
         }, 3);
     }
 
+    public function archivarPedidoCancelado(int $id): void
+    {
+        DB::transaction(function () use ($id) {
+            $pedido = Pedido::lockForUpdate()->findOrFail($id);
+            if ($pedido->estado !== 'cancelado' || ! $pedido->delete()) {
+                $this->conflicto('Solo se pueden eliminar pedidos cancelados.');
+            }
+        }, 3);
+    }
+
     public function papelera(int $id, bool $restaurar): void
     {
         DB::transaction(function () use ($id, $restaurar) {
             $venta = ($restaurar ? Venta::onlyTrashed() : Venta::query())->lockForUpdate()->findOrFail($id);
-            if ($venta->estado !== 'borrador' || ! ($restaurar ? $venta->restore() : $venta->delete())) {
-                $this->conflicto('Solo se archivan o restauran borradores.');
+            if (! in_array($venta->estado, ['borrador', 'anulada'], true) || ! ($restaurar ? $venta->restore() : $venta->delete())) {
+                $this->conflicto('Solo se pueden archivar o restaurar ventas pendientes de cobro o anuladas.');
             }
         }, 3);
     }

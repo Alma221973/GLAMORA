@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <title>Aceite nutritivo · GLAMORA</title>
+    <script>
+        try {
+            const savedTheme = localStorage.getItem('glamora-theme');
+            if (['light', 'dark'].includes(savedTheme)) document.documentElement.dataset.theme = savedTheme;
+        } catch {}
+    </script>
+    
+    
+</head>
+<body>
+    <a class="skip-link" href="#contenido">Saltar al contenido</a>
+        <header class="site-header admin-header">
+        <div class="container header-row">
+            <a class="brand-lockup" href="http://127.0.0.1:8000/admin">
+                <svg class="brand-leaves" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+    <path d="M16 29V14M16 21C9 21 5 17 4 10c7 1 11 4 12 11Zm0 0c7 0 11-4 12-11-7 1-11 4-12 11Zm0-5c-5-4-5-8 0-13 5 5 5 9 0 13Z"/>
+</svg>
+                <span class="wordmark">GLAMORA<span>ADMINISTRACIÓN</span></span>
+            </a>
+            <div class="site-tools">
+
+                <button class="theme-toggle" type="button" data-theme-toggle aria-label="Modo oscuro" aria-pressed="false" hidden>
+    <span aria-hidden="true">◐</span>
+    <span>Tema</span>
+</button>
+                <form method="POST" action="http://127.0.0.1:8000/logout">
+    <input type="hidden" name="_token" value="" autocomplete="off">    <button class="button button-outline" type="submit">Cerrar sesión</button>
+</form>
+            </div>
+        </div>
+    </header>
+    <div class="admin-workspace container">
+                    <button class="button button-outline menu-toggle admin-plegar" type="button" hidden data-menu-toggle="gestion" aria-controls="gestion" aria-expanded="false"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M9 4v16m4-11 3 3-3 3"/></svg></button>
+            <aside class="admin-sidebar" id="gestion" data-menu>
+                <nav aria-label="Gestión">
+                    <section class="admin-nav-group" aria-label="Operaciones">
+                        <h2>Operaciones</h2>
+                        <a href="http://127.0.0.1:8000/admin" >Panel</a>
+                        <a href="http://127.0.0.1:8000/admin/reservaciones" >Reservaciones</a>
+                                                    <a href="http://127.0.0.1:8000/admin/pos" >Punto de venta</a>
+                            <a href="http://127.0.0.1:8000/admin/ventas" >Ventas</a>
+                            <a href="http://127.0.0.1:8000/admin/pedidos" >Pedidos</a>
+                                            </section>
+                    <section class="admin-nav-group" aria-label="Directorios">
+                        <h2>Directorios</h2>
+                        <a href="http://127.0.0.1:8000/admin/clientes" >Clientes</a>
+                        <a href="http://127.0.0.1:8000/admin/empleados" >Empleados</a>
+                        <a href="http://127.0.0.1:8000/admin/servicios" >Servicios</a>
+                        <a href="http://127.0.0.1:8000/admin/productos" >Productos</a>
+                    </section>
+                                                                <section class="admin-nav-group" aria-label="Administración">
+                            <h2>Administración</h2>
+                            <a href="http://127.0.0.1:8000/admin/usuarios" >Usuarios, roles y permisos</a>
+                            <a href="http://127.0.0.1:8000/admin/fidelidad" >Fidelidad</a>
+                            <a href="http://127.0.0.1:8000/admin/nominas" >Nóminas</a>
+                        </section>
+                                    </nav>
+            </aside>
+                <main class="admin-content " id="contenido" tabindex="-1">
+                        <div class="clientes-pagina">
+    <header class="clientes-cabecera"><div><h1>Aceite nutritivo</h1><p>PRO-0001 · MUESTRA ·  · L 295.00</p><a class="clientes-volver" href="http://127.0.0.1:8000/admin/productos"><span aria-hidden="true">←</span> Volver a productos</a></div></header>
+        <section class="card reserva-formulario ficha-stock">
+        <div class="servicio-imagen comercio-foto">
+            <svg class="brand-leaves" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+    <path d="M16 29V14M16 21C9 21 5 17 4 10c7 1 11 4 12 11Zm0 0c7 0 11-4 12-11-7 1-11 4-12 11Zm0-5c-5-4-5-8 0-13 5 5 5 9 0 13Z"/>
+</svg>
+    </div>
+        <div>
+            <p></p>
+            <dl class="stock-cifras">
+                                    <div><dt>En almacén</dt><dd>15</dd></div>
+                    <div><dt>Apartadas</dt><dd>4</dd></div>
+                                <div><dt>Disponibles</dt><dd>11</dd></div>
+            </dl>
+        </div>
+                    <div class="clientes-acciones">
+                <a class="button button-outline" href="http://127.0.0.1:8000/admin/productos/1/edit">Editar</a>
+                <form method="POST" action="http://127.0.0.1:8000/admin/productos/1" onsubmit="return confirm('¿Archivar este producto?')"><input type="hidden" name="_token" value="" autocomplete="off"> <input type="hidden" name="_method" value="DELETE"><button class="button button-outline">Archivar</button></form>
+            </div>
+            </section>
+            <section class="card reserva-formulario reserva-pasos">
+            <h2>Inventario</h2>
+            <form data-inventario class="reserva-filtros" method="POST" action="http://127.0.0.1:8000/admin/productos/1/inventario">
+                <input type="hidden" name="_token" value="" autocomplete="off"> <input type="hidden" name="clave_operacion" value="4c4ae1df-9e17-4bdc-a8b3-037a03f0cfb2">
+                <label class="field">Tipo <select class="control" name="tipo"><option value="entrada">Entrada</option><option value="ajuste" >Ajuste</option></select></label>
+                <label class="field">Unidades <input class="control" name="cantidad" type="number" min="-1000000" max="1000000" required value=""></label>
+                <label class="field">Motivo (obligatorio al ajustar) <input class="control" name="motivo" maxlength="255" value=""></label>
+                <button class="button button-primary">Registrar movimiento</button>
+                <small class="stock-ayuda">Una entrada suma unidades. Para retirar unidades usa un ajuste con cantidad negativa y explica el motivo.</small>
+            </form>
+            <h3>Movimientos de inventario</h3>
+             <p>Aún no hay movimientos.</p>                    </section>
+    </div>
+        </main>
+    </div>
+</body>
+</html>

@@ -66,6 +66,13 @@ class DetalleReservacion extends ModelBase
         return $this->belongsTo(Empleado::class, 'empleado_id');
     }
 
+    public function scopePorValorar(Builder $consulta): Builder
+    {
+        return $consulta->whereNotExists(fn ($q) => $q->selectRaw('1')->from('valoraciones_servicio')
+            ->whereColumn('reservacion_id', 'detalles_reservacion.reservacion_id')
+            ->whereColumn('servicio_id', 'detalles_reservacion.servicio_id'));
+    }
+
     public function scopeAgendaVigente(Builder $consulta): Builder
     {
         return $consulta->join('reservaciones', 'reservaciones.id', '=', 'detalles_reservacion.reservacion_id')

@@ -4,6 +4,9 @@
 <form class="card acceso-form" method="POST" action="{{ $usuario->exists ? route('acceso.actualizar', $usuario) : route('acceso.guardar') }}">
     @csrf
     @if($usuario->exists) @method('PUT') @endif
+    @if ($usuario->exists)
+        <p class="field-help">Si cambias el correo, el rol, el estado o la contraseña, la cuenta deberá volver a iniciar sesión en la API.</p>
+    @endif
     <div class="acceso-grid">
         <label class="field">Nombre<input name="name" class="control" maxlength="120" required value="{{ old('name', $usuario->name) }}"></label>
         <label class="field">Correo electrónico<input type="email" name="email" class="control" required maxlength="254" value="{{ old('email', $usuario->email) }}"></label>

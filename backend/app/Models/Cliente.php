@@ -26,6 +26,19 @@ class Cliente extends ModelBase
         return ['fecha_nacimiento' => 'date'];
     }
 
+    public function fotoPerfilUrl(): ?string
+    {
+        if ($this->trashed() || ! auth()->user()?->can('view', $this)) {
+            return null;
+        }
+
+        $ruta = $this->usuario?->rutaFoto();
+
+        return $ruta && \Illuminate\Support\Facades\Storage::disk('local')->exists($ruta)
+            ? route('clientes.foto', $this)
+            : null;
+    }
+
     public function usuario(): BelongsTo
     {
         return $this->belongsTo(User::class, 'user_id');

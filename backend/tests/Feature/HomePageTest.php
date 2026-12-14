@@ -13,7 +13,7 @@ class HomePageTest extends TestCase
             ->assertViewIs('home')
             ->assertSee('Saltar al contenido')
             ->assertSee('Conoce GLAMORA')
-            ->assertSee('Ilustración conceptual de la recepción')
+            ->assertSee('Recepción conceptual de GLAMORA')
             ->assertSee('Modo oscuro');
     }
 

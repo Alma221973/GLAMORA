@@ -17,7 +17,7 @@ class ListarEmpleadosRequest extends FormRequest
 
     public function criterios(): array
     {
-        return $this->safe()->only(['q', 'estado', 'fecha_desde', 'fecha_hasta', 'per_page']);
+        return $this->safe()->only(['q', 'estado', 'fecha', 'fecha_desde', 'fecha_hasta', 'per_page']);
     }
 
     protected function getRedirectUrl(): string
@@ -32,6 +32,7 @@ class ListarEmpleadosRequest extends FormRequest
         return [
             'q' => ['nullable', 'string', 'max:100'],
             'estado' => $admin ? ['nullable', Rule::in(Empleado::ESTADOS)] : ['prohibited'],
+            'fecha' => $admin ? ['bail', 'nullable', 'date_format:Y-m-d'] : ['prohibited'],
             'fecha_desde' => $admin ? ['bail', 'nullable', 'date_format:Y-m-d'] : ['prohibited'],
             'fecha_hasta' => $admin ? [
                 'bail', 'nullable', 'date_format:Y-m-d',
@@ -49,6 +50,7 @@ class ListarEmpleadosRequest extends FormRequest
             'q.max' => 'La búsqueda puede tener hasta 100 caracteres.',
             'prohibited' => 'Este filtro está reservado para administración.',
             'estado.in' => 'Selecciona un estado válido.',
+            'fecha.date_format' => 'Selecciona una fecha válida.',
             'fecha_desde.date_format' => 'Selecciona una fecha inicial válida.',
             'fecha_hasta.date_format' => 'Selecciona una fecha final válida.',
             'fecha_hasta.after_or_equal' => 'La fecha final debe ser igual o posterior a la inicial.',

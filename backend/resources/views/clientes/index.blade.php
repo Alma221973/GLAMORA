@@ -16,7 +16,6 @@
                 <a class="button clientes-nuevo" href="{{ route('clientes.index') }}">Volver a clientes</a>
             @else
                 @can('viewTrash', \App\Models\Cliente::class)
-                    <a class="button button-outline" href="{{ route('clientes.papelera') }}">Papelera</a>
                 @endcan
                 @can('create', \App\Models\Cliente::class)
                     <a class="button clientes-nuevo" href="{{ route('clientes.create') }}"><span aria-hidden="true">+</span> Nuevo cliente</a>
@@ -30,7 +29,7 @@
             @if ($clientes->total() > 0)
                 <h2>Esta página no tiene resultados.</h2>
                 <a class="button button-outline" href="{{ $clientes->url(1) }}">Ir a la primera página</a>
-            @elseif (isset($criterios['q']) || isset($criterios['fecha_desde']) || isset($criterios['fecha_hasta']))
+            @elseif (isset($criterios['q']) || isset($criterios['fecha']) || isset($criterios['fecha_desde']) || isset($criterios['fecha_hasta']))
                 <h2>No encontramos coincidencias.</h2>
                 <p>Prueba otra búsqueda o ajusta el rango de registro.</p>
             @elseif ($papelera)
@@ -46,8 +45,8 @@
             @foreach ($clientes as $cliente)
                 <li class="clientes-fila">
                     <div class="clientes-persona">
-                        <span class="clientes-inicial" aria-hidden="true">{{ \Illuminate\Support\Str::upper(\Illuminate\Support\Str::substr($cliente->nombre, 0, 1)) }}</span>
-                        <h2>{{ $cliente->nombre }}</h2>
+                        @include('clientes.avatar')
+                        <h2>{{ $cliente->nombre }} <small class="referencia">{{ $cliente->referencia() }}</small></h2>
                     </div>
                     <dl class="clientes-contacto">
                         <div><dt>Teléfono</dt><dd>{{ $cliente->telefono ?: 'Sin registrar' }}</dd></div>

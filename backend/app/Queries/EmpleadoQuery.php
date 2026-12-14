@@ -18,6 +18,10 @@ class EmpleadoQuery
                 $query->where('estado', $estado);
             }
 
+            if ($fecha = $criterios['fecha'] ?? null) {
+                $query->whereDate('fecha_ingreso', $fecha);
+            }
+
             if ($desde = $criterios['fecha_desde'] ?? null) {
                 $query->whereDate('fecha_ingreso', '>=', $desde);
             }
@@ -31,6 +35,7 @@ class EmpleadoQuery
             $patron = '%'.strtr($busqueda, ['!' => '!!', '%' => '!%', '_' => '!_']).'%';
             $query->where(fn ($coincidencias) => $coincidencias
                 ->whereRaw("nombre LIKE ? ESCAPE '!'", [$patron])
+                ->when(Empleado::idDeReferencia($busqueda), fn ($q, $id) => $q->orWhere('id', $id))
                 ->orWhereRaw("cargo LIKE ? ESCAPE '!'", [$patron]));
         }
 

@@ -13,6 +13,7 @@ Route::prefix('nominas')->name('nominas.')->group(function () {
     Route::post('/condiciones', [NominaController::class, 'guardarCondicion'])->name('condiciones.store');
     Route::get('/condiciones/{condicion}', [NominaController::class, 'verCondicion'])->whereNumber('condicion')->name('condiciones.show');
     Route::post('/condiciones/{condicion}/nueva-vigencia', [NominaController::class, 'guardarCondicion'])->whereNumber('condicion')->name('condiciones.vigencia');
+    Route::patch('/condiciones/{condicion}', [NominaController::class, 'corregirCondicion'])->whereNumber('condicion')->name('condiciones.update');
     Route::delete('/condiciones/{condicion}', [NominaController::class, 'archivarCondicion'])->whereNumber('condicion')->name('condiciones.destroy');
     Route::post('/condiciones/{id}/restaurar', [NominaController::class, 'restaurarCondicion'])->whereNumber('id')->name('condiciones.restaurar');
 

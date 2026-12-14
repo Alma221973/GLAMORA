@@ -25,8 +25,12 @@ class CondicionSalarial extends ModelBase
 
         static::updating(function (self $condicion): void {
             $restaura = $condicion->getRawOriginal('deleted_at') !== null && $condicion->deleted_at === null;
-            if (! $restaura || $condicion->vigente_desde->toDateString() <= today('America/Tegucigalpa')->toDateString()
-                || array_diff(array_keys($condicion->getDirty()), ['deleted_at', 'updated_at', 'updated_by', 'deleted_by'])) {
+            $campos = $restaura
+                ? ['deleted_at', 'deleted_by']
+                : ['salario_por_periodo', 'porcentaje_comision'];
+            if (! $condicion->esFutura()
+                || array_diff(array_keys($condicion->getDirty()), [...$campos, 'updated_at', 'updated_by'])
+                || $condicion->nominas()->withTrashed()->lockForUpdate()->first()) {
                 throw new LogicException('Registra una nueva vigencia para cambiar las condiciones salariales.');
             }
         });
@@ -37,6 +41,11 @@ class CondicionSalarial extends ModelBase
                 throw new LogicException('Solo se archivan vigencias futuras que nunca se han utilizado.');
             }
         });
+    }
+
+    public function esFutura(): bool
+    {
+        return $this->vigente_desde->toDateString() > today('America/Tegucigalpa')->toDateString();
     }
 
     protected function casts(): array

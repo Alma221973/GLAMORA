@@ -7,7 +7,7 @@
         @yield('accion')
     </header>
     <nav class="acceso-tabs" aria-label="Seguridad">
-        @foreach (['usuarios' => 'Usuarios', 'roles' => 'Roles y permisos', 'historial' => 'Historial'] as $clave => $texto)
+        @foreach (['usuarios' => 'Usuarios', 'roles' => 'Roles y permisos', 'historial' => 'Historial de seguridad'] as $clave => $texto)
             <a href="{{ route('acceso.'.$clave) }}" @if(request()->routeIs('acceso.'.$clave.'*') || ($clave === 'usuarios' && request()->routeIs('acceso.crear','acceso.editar'))) aria-current="page" @endif>{{ $texto }}</a>
         @endforeach
     </nav>
@@ -15,6 +15,9 @@
         <div role="alert" class="notice notice-error">
             @foreach($errors->all() as $mensaje)<div>{{ $mensaje }}</div>@endforeach
         </div>
+    @endif
+    @if(session('exito'))
+        <p class="notice" role="status">{{ session('exito') }}</p>
     @endif
     @yield('panel')
 </section>

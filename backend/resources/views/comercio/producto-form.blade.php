@@ -2,7 +2,7 @@
 @section('title', ($producto->exists ? 'Editar producto' : 'Nuevo producto').' · GLAMORA')
 @section('content')
 <div class="clientes-pagina">
-    <header class="clientes-cabecera"><div><h1>{{ $producto->exists ? 'Editar producto' : 'Nuevo producto' }}</h1><a href="{{ route('productos.index') }}">Volver a productos</a></div></header>
+    <header class="clientes-cabecera"><div><h1>{{ $producto->exists ? 'Editar producto' : 'Nuevo producto' }}</h1><a class="clientes-volver" href="{{ route('productos.index') }}"><span aria-hidden="true">←</span> Volver a productos</a></div></header>
     @include('reservaciones.mensajes')
     <form class="card reserva-formulario" method="POST" enctype="multipart/form-data" action="{{ $producto->exists ? route('productos.update',$producto) : route('productos.store') }}">
         @csrf @if ($producto->exists) @method('PUT') @endif

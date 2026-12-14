@@ -93,6 +93,11 @@ class User extends Authenticatable
         return in_array($permiso, $this->permisos(), true);
     }
 
+    public function rutaFoto(): string
+    {
+        return 'perfiles/'.hash('sha256', $this->id.'|'.$this->getRawOriginal('created_at')).'/avatar';
+    }
+
     public function versionAcceso(): string
     {
         return hash('sha256', $this->id.'|'.$this->rol_id.'|'.$this->getRememberToken().'|'.$this->password);

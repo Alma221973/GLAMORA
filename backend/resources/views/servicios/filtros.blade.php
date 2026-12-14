@@ -1,7 +1,8 @@
-<form class="clientes-filtros servicios-filtros" method="get" action="{{ $rutaFiltros }}" aria-label="Filtrar servicios">
+<form class="clientes-filtros servicios-filtros {{ request()->routeIs('servicios.catalogo') ? 'filtros-publicos' : '' }}" method="get" action="{{ $rutaFiltros }}" aria-label="Filtrar servicios">
     @php
         $campos = ['q' => ['Buscar servicio', 'search'], 'precio_desde' => ['Precio mínimo (L)', 'number'], 'precio_hasta' => ['Precio máximo (L)', 'number']];
         $opciones = ['categoria' => ['Categoría', $categorias], 'per_page' => ['Por página', $cantidades]];
+        if (request()->routeIs('servicios.catalogo')) unset($opciones['per_page']);
         if ($administrador) {
             $opciones['estado'] = ['Estado', \App\Models\Servicio::ESTADOS];
         }
@@ -11,7 +12,7 @@
         <div class="field {{ $campo === 'q' ? 'clientes-busqueda' : '' }}">
             <label for="{{ $campo }}">{{ $etiqueta }}</label>
             <input class="control" id="{{ $campo }}" name="{{ $campo }}" type="{{ $tipo }}" value="{{ is_scalar($valor) ? $valor : '' }}"
-                   @if ($tipo === 'number') min="0" max="99999999.99" step="0.01" @else maxlength="100" placeholder="Nombre o categoría" @endif
+                   @if ($tipo === 'number') min="0" max="99999999.99" step="0.01" @else maxlength="100" placeholder="{{ request()->routeIs('servicios.catalogo') ? 'Nombre o categoría' : 'Código, nombre o categoría' }}" @endif
                    @error($campo) aria-invalid="true" aria-describedby="{{ $campo }}-error" @enderror>
             @error($campo)<span class="field-error" id="{{ $campo }}-error">{{ $message }}</span>@enderror
         </div>
@@ -31,7 +32,7 @@
         </div>
     @endforeach
     <div class="clientes-acciones">
-        <button class="button button-primary" type="submit">Aplicar</button>
+        <button class="button button-primary" type="submit">Buscar</button>
         <a class="button button-outline" href="{{ $rutaFiltros }}">Limpiar filtros</a>
     </div>
     @error('page')<p class="notice notice-error clientes-error-filtros" role="alert">{{ $message }}</p>@enderror

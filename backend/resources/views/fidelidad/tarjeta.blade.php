@@ -1,9 +1,9 @@
 @extends('layouts.public')
-@section('title','Mi fidelidad · GLAMORA')
+@section('title','Mis beneficios · GLAMORA')
 @section('content')
 <div class="container clientes-pagina">
     <header class="clientes-cabecera">
-        <div><h1>Mi fidelidad</h1><p>Consulta tus puntos, cortesías y valoraciones.</p></div>
+        <div><h1>Mis beneficios</h1><p>Presenta tu tarjeta en caja para canjear una cortesía.</p></div>
         <a class="button button-outline" href="{{ route('servicios.catalogo') }}">Ver servicios</a>
     </header>
     @include('reservaciones.mensajes')
@@ -12,6 +12,7 @@
             <div class="fidelidad-marca"><x-brand-leaves /><h2 id="tarjeta-titulo">Tarjeta GLAMORA</h2></div>
             <div><p class="fidelidad-titular">{{ $cliente->nombre }}</p><strong class="fidelidad-saldo">{{ number_format($saldo['disponible']) }}</strong> <span>puntos disponibles</span></div>
             <p>{{ number_format($saldo['acumulado']) }} puntos acumulados</p>
+            <p>Ganas 1 punto por cada L 100 de una compra pagada en su totalidad.</p>
             @if ($saldo['por_compensar'])
                 <p>{{ number_format($saldo['por_compensar']) }} puntos por compensar con tus próximas compras.</p>
             @endif
@@ -23,55 +24,43 @@
                     <p>{{ $cumpleanos['disponible'] ? $cumpleanos['beneficio'].' disponible este mes.' : 'El beneficio de este año no está disponible.' }}</p>
                 </div>
             @endif
-            <ul class="fidelidad-cortesias" role="list">
-                @foreach ($beneficios as $beneficio)
-                    <li class="reserva-fila"><strong>{{ $beneficio['nombre'] }}</strong>
-                        <span class="reserva-estado">{{ $beneficio['puntos'] }} puntos</span>
-                        <small>{{ $saldo['disponible'] >= $beneficio['puntos'] ? 'Disponible para confirmar en caja' : 'Te faltan '.($beneficio['puntos']-$saldo['disponible']).' puntos' }}</small></li>
-                @endforeach
-            </ul>
+            @foreach ($beneficios as $beneficio)
+                @php($servicio = $fotos->get($beneficio['nombre']))
+                @php($faltan = $beneficio['puntos'] - $saldo['disponible'])
+                <div class="premio">
+                    @if($servicio)
+                        @include('servicios.imagen')
+                    @else
+                        <div class="servicio-imagen"><x-brand-leaves /></div>
+                    @endif
+                    <div>
+                        <strong>{{ $beneficio['nombre'] }}</strong> · {{ $beneficio['puntos'] }} puntos
+                        <progress aria-label="{{ $beneficio['nombre'] }}" max="{{ $beneficio['puntos'] }}" value="{{ min($beneficio['puntos'], $saldo['disponible']) }}"></progress>
+                        <small>{{ $faltan <= 0 ? 'Disponible en caja' : ($faltan === 1 ? 'Te falta 1 punto' : "Te faltan $faltan puntos") }}</small>
+                    </div>
+                </div>
+            @endforeach
         </section>
     </div>
-
-    <section class="card reserva-formulario reserva-pasos" aria-labelledby="valorar-titulo">
-        <h2 id="valorar-titulo">Valora tus servicios</h2>
-        @forelse ($elegibles as $detalle)
-            <details>
-                <summary>{{ $detalle->servicio?->nombre }} · Cita #{{ $detalle->reservacion_id }}</summary>
-                <form class="reserva-formulario" method="POST" action="{{ route('fidelidad.valorar') }}">
-                    @csrf
-                    <input type="hidden" name="reservacion_id" value="{{ $detalle->reservacion_id }}">
-                    <input type="hidden" name="servicio_id" value="{{ $detalle->servicio_id }}">
-                    <fieldset>
-                        <legend>Calificación</legend>
-                        <div class="fidelidad-estrellas">
-                            @foreach (range(1,5) as $estrella)
-                                <label><input type="radio" name="estrellas" required value="{{ $estrella }}"> {{ $estrella }} <span aria-hidden="true">★</span><span class="sr-only"> de 5 estrellas</span></label>
-                            @endforeach
-                        </div>
-                    </fieldset>
-                    <label class="field">Comentario (opcional) <textarea class="control" name="comentario" maxlength="500"></textarea></label>
-                    <button class="button button-primary">Enviar valoración</button>
-                </form>
-            </details>
-        @empty <p>No tienes servicios pendientes de valorar.</p>@endforelse
-        @include('comercio.paginacion',['paginas'=>$elegibles])
-    </section>
-
-    <div class="fidelidad-panel">
-        <section class="card" aria-labelledby="movimientos-titulo"><h2 id="movimientos-titulo">Historial de puntos</h2>
+    @if($movimientos->total())
+        <details class="card puntos-historial" @if(request()->has('movimientos')) open @endif>
+            <summary>Ver movimientos · {{ $movimientos->total() }}</summary>
             @forelse ($movimientos as $movimiento)
-                <p class="reserva-fila"><span>{{ ucfirst(str_replace('_',' ',$movimiento->tipo)) }}<br><small>{{ $movimiento->created_at->setTimezone('America/Tegucigalpa')->format('d/m/Y') }}</small></span>
-                    <strong>{{ $movimiento->puntos > 0 ? '+' : '' }}{{ $movimiento->puntos }}</strong></p>
+                @php($suma = $movimiento->puntos > 0)
+                <div class="punto-linea {{ $suma ? 'abono' : 'cargo' }}">
+                    <span aria-hidden="true">{{ $suma ? '＋' : '−' }}</span>
+                    <div><strong>{{ match($movimiento->tipo) {
+                        'acreditacion'=>'Puntos por compra', 'canje'=>'Canje de cortesía',
+                        'reversion_acreditacion'=>'Compra anulada', default=>'Puntos devueltos'
+                    } }}</strong>
+                    @if($movimiento->beneficio_nombre)<br>{{ $movimiento->beneficio_nombre }}@endif
+                    <small>{{ $movimiento->created_at->timezone('America/Tegucigalpa')->locale('es')->translatedFormat('d M Y · H:i') }}</small></div>
+                    <b>{{ $suma ? '+' : '' }}{{ $movimiento->puntos }} pts</b>
+                </div>
             @empty <p>Aún no tienes movimientos.</p>@endforelse
             @include('comercio.paginacion',['paginas'=>$movimientos])
-        </section>
-        <section class="card" aria-labelledby="valoraciones-titulo"><h2 id="valoraciones-titulo">Mis valoraciones</h2>
-            @forelse ($valoraciones as $v)
-                <p><strong>{{ $v->servicio?->nombre }}</strong> · {{ $v->estrellas }} de 5 · {{ ucfirst($v->estado) }}</p>
-            @empty <p>Aún no has enviado valoraciones.</p>@endforelse
-            @include('comercio.paginacion',['paginas'=>$valoraciones])
-        </section>
-    </div>
+        </details>
+    @endif
+    <p class="puntos-historial"><a href="{{ route('reservaciones.mias', ['vista'=>'valorar']) }}">Mis reservaciones →</a></p>
 </div>
 @endsection

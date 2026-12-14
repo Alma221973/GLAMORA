@@ -14,7 +14,6 @@
             @else
                 <a class="button button-outline" href="{{ route('servicios.catalogo') }}">Ver catálogo</a>
                 @if ($administrador)
-                    <a class="button button-outline" href="{{ route('servicios.papelera') }}">Papelera</a>
                     <a class="button button-primary" href="{{ route('servicios.create') }}">Nuevo servicio</a>
                 @endif
             @endif
@@ -26,8 +25,7 @@
             @foreach ($servicios as $servicio)
                 <li class="clientes-fila">
                     <div class="clientes-persona">
-                        <span class="clientes-inicial"><x-brand-leaves /></span>
-                        <div><p class="clientes-ceja">{{ $servicio->categoria }}</p><h2>{{ $servicio->nombre }}</h2></div>
+                        <div><p class="clientes-ceja">{{ $servicio->categoria }}</p><h2><x-identidad-admin :registro="$servicio" /></h2></div>
                     </div>
                     <dl class="clientes-contacto">
                         <div><dt>Precio · duración</dt><dd>L {{ number_format((float) $servicio->precio, 2) }} · {{ $servicio->duracion_minutos }} min</dd></div>

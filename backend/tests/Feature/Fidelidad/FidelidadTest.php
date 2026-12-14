@@ -98,12 +98,18 @@ class FidelidadTest extends TestCase
         [$cita,$servicio] = $this->cita($cliente);
         $otra = Servicio::factory()->create();
         $datos = ['reservacion_id' => $cita->id, 'servicio_id' => $servicio->id, 'estrellas' => 5, 'comentario' => 'Comentario privado de prueba'];
-        $this->actingAs($cuenta)->get('/mi-fidelidad')->assertOk()->assertSee($servicio->nombre);
+        $this->actingAs($cuenta)->get('/mi-fidelidad')->assertOk()->assertSee('Mis beneficios')->assertSee('Mis reservaciones');
+        $this->get('/mis-reservaciones?vista=valorar')->assertOk()->assertSee('Valorar '.$servicio->nombre);
         $this->api($cuenta, ['fidelidad:propia']);
         $this->postJson('/api/v1/valoraciones', array_replace($datos, ['servicio_id' => $otra->id]))->assertUnprocessable();
         $this->postJson('/api/v1/valoraciones', array_replace($datos, ['estrellas' => 6]))->assertUnprocessable();
         $this->postJson('/api/v1/valoraciones', $datos)->assertCreated();
         $this->postJson('/api/v1/valoraciones', $datos)->assertConflict();
+        $this->actingAs($cuenta, 'web')->get('/mis-reservaciones?vista=valorar')
+            ->assertOk()->assertSee('Valoración')->assertSee('Estás al día')->assertDontSee('Enviar valoración')
+            ->assertDontSee('★★★★★');
+        $this->get('/mis-reservaciones?vista=historial')->assertSee('★★★★★')->assertDontSee('Pendiente');
+        $this->api($cuenta, ['fidelidad:propia']);
         $v = ValoracionServicio::sole();
         $this->patchJson('/api/v1/valoraciones/'.$v->id, ['estado' => 'publicada'])->assertForbidden();
         $this->api($admin, ['fidelidad:administrar']);
